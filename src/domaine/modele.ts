@@ -121,6 +121,19 @@ export interface PlanChargement {
    * Seule la dernière version d'une tournée peut l'être.
    */
   ajusteALaMain: boolean
+  /**
+   * Unités sans place dans le camion parce qu'on les a retirées à la main
+   * (cahier technique 5.7). Les autres unités sans place sont « en trop » :
+   * le dernier calcul, ou un « Placer », ne leur a trouvé aucune place (RG-10).
+   * Vide pour une version calculée.
+   */
+  unitesRetirees: UniteRetiree[]
+}
+
+/** Une unité de la tournée, désignée comme dans un placement : sa ligne et son numéro. */
+export interface UniteRetiree {
+  ligneCommandeId: string
+  numeroUnite: number
 }
 
 /** Statut d'une étape de chargement (section 3). */
@@ -149,8 +162,12 @@ export type TypeSignalement = 'manquant' | 'plusGrand' | 'abime' | 'emplacement'
 export type ActionSignalement =
   'annulerChargement' | 'retirerArticle' | 'retirerCommande' | 'conserver'
 
-/** Motif d'un report dans la liste d'attente (RG-11, RG-13). */
-export type MotifAttente = 'depassement' | 'signalement'
+/**
+ * Motif d'un report dans la liste d'attente (RG-11, RG-13) : article en trop
+ * (dépassement), article retiré à la main du plan puis reporté depuis la zone
+ * « Articles à placer » (cahier technique 5.7), ou signalement au quai.
+ */
+export type MotifAttente = 'depassement' | 'retireALaMain' | 'signalement'
 
 /** Un élément de la liste d'attente : une commande entière ou une seule ligne. */
 export interface ElementAttente {
