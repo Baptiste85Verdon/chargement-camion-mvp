@@ -222,15 +222,17 @@ const dateAffichee = computed(() =>
 )
 const ariane = computed(() => [
   { libelle: textes.navigation.accueil, vers: '/' },
-  // MVP : la préparation est sautée, le fil d'Ariane passe par la liste des tournées.
-  MVP
-    ? { libelle: textes.navigation.tournees, vers: '/tournees' }
-    : {
-        libelle: tournee.value?.date
-          ? textes.preparation.ariane(dateAffichee.value)
-          : (tournee.value?.reference ?? ''),
-        vers: `/tournees/${props.id}`,
-      },
+  // MVP : la préparation est sautée, le fil d'Ariane revient directement à l'accueil.
+  ...(MVP
+    ? []
+    : [
+        {
+          libelle: tournee.value?.date
+            ? textes.preparation.ariane(dateAffichee.value)
+            : (tournee.value?.reference ?? ''),
+          vers: `/tournees/${props.id}`,
+        },
+      ]),
   { libelle: t.titre },
 ])
 

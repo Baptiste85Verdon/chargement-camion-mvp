@@ -81,10 +81,6 @@ function choisir(niveau: Niveau) {
         </li>
       </ul>
     </section>
-
-    <p class="niveau__toutes">
-      <RouterLink to="/tournees">{{ t.toutes }}</RouterLink>
-    </p>
   </div>
 </template>
 
@@ -223,14 +219,5 @@ function choisir(niveau: Niveau) {
 
 .niveau__ouvrir:hover {
   background: var(--encre-survol);
-}
-
-.niveau__toutes {
-  margin: 0;
-  font: var(--typo-corps);
-}
-
-.niveau__toutes a {
-  color: var(--action);
 }
 </style>

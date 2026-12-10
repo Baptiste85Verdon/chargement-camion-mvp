@@ -32,9 +32,9 @@ describe('sectionDe', () => {
 
   it.each([
     ['/', '/'],
-    ['/tournees', '/tournees'],
-    [`${T118}/plan`, '/tournees'],
-    ['/attente', '/attente'],
+    ['/tournees', '/'],
+    [`${T118}/plan`, '/'],
+    ['/attente', null],
   ])('MVP : %s appartient à la section %s', (chemin, section) => {
     expect(sectionDe(chemin, true)).toBe(section)
   })
