@@ -21,24 +21,25 @@ async function glisserSouris(page: Page, l: Locator, dx: number, dy: number) {
 }
 
 test.describe('glisser-déposer un article (5.1, 5.2)', () => {
-  test('à la souris : position refusée puis article remis, sans erreur axe-core', async ({
+  test('à la souris : tiré hors de la caisse, l’article s’arrête à la paroi, sans erreur axe-core', async ({
     page,
   }) => {
     await ouvrirPlan(page)
     const dessus = cadre(page, 'Vue de dessus')
     const article = dessus.getByRole('button', { name: /^A10,/ })
 
-    // Hors de la caisse vers le bas de l'écran : le contour et le bandeau disent « refusée ».
+    // Bien au-delà de la paroi, vers le bas de l'écran : il reste dans la caisse (MVP).
     const geste = await glisserSouris(page, article, 0, 2000)
-    // Les deux vues montrent le même article : son contour est tireté dans chacune.
-    await expect(dessus.locator('.calque__bouton--refuse')).toHaveCount(1)
-    await expect(page.locator('.bandeau-en-cours')).toContainText('Position refusée')
+    const bandeau = page.locator('.bandeau-en-cours')
+    await expect(bandeau).toContainText('Déplacement de A10')
+    await expect(bandeau).not.toContainText('hors de la caisse')
+    await expect(dessus.locator('.calque__bouton--permis, .calque__bouton--refuse')).toHaveCount(1)
     await sansErreurAxe(page)
     await geste.lacher()
 
-    // Au lâcher : refusé (RG-09), l'article reprend sa place.
-    await expect(page.locator('.bandeau-refus')).toContainText('Déplacement refusé')
+    // Au lâcher : contrôlé comme au clavier, jamais « hors de la caisse ».
     await expect(page.locator('.bandeau-en-cours')).toHaveCount(0)
+    await expect(page.locator('.bandeau-refus', { hasText: 'hors de la caisse' })).toHaveCount(0)
   })
 
   test('à la souris : un petit déplacement permis est enregistré', async ({ page }) => {
@@ -90,8 +91,8 @@ test.describe('glisser-déposer au toucher', () => {
       })
     await toucher('touchStart', x, y)
     for (let i = 1; i <= 10; i++) await toucher('touchMove', x, y + i * 200)
-    await expect(page.locator('.bandeau-en-cours')).toContainText('Position refusée')
+    await expect(page.locator('.bandeau-en-cours')).toContainText('Déplacement de A10')
     await toucher('touchEnd', x, y + 2000)
-    await expect(page.locator('.bandeau-refus')).toContainText('Déplacement refusé')
+    await expect(page.locator('.bandeau-en-cours')).toHaveCount(0)
   })
 })
