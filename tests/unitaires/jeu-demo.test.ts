@@ -32,13 +32,13 @@ async function calculer(reference: string) {
 }
 
 describe('jeu de démonstration du MVP', () => {
-  it('compte 51 commandes, dont 5 en liste d’attente', async () => {
+  it('compte 55 commandes, dont 5 en liste d’attente', async () => {
     const depots = await creerDepots('demo')
     const tournees = await depots.tournees.lister()
     let total = 0
     for (const t of tournees) total += (await depots.commandes.listerParTournee(t.id)).length
     const attente = await depots.attente.lister()
-    expect(total + attente.length).toBe(51)
+    expect(total + attente.length).toBe(55)
     expect(attente).toHaveLength(5)
   })
 
@@ -70,5 +70,12 @@ describe('jeu de démonstration du MVP', () => {
     expect(r.enTrop).toHaveLength(0)
     // Le placeur préfère les places bien calées : plus d'alerte « mal calé ».
     expect(r.malCales).toEqual([])
+  })
+
+  it('T-2026-206 : 4 commandes, 34 articles, camion bien rempli et tout rentre', async () => {
+    const r = await calculer('T-2026-206')
+    expect(r.commandes).toBe(4)
+    expect(r.placements).toHaveLength(34)
+    expect(r.enTrop).toHaveLength(0)
   })
 })

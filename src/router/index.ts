@@ -1,10 +1,16 @@
-import { pageVisible } from '@/mvp'
+import { MVP, REDIRECTIONS_MVP, pageVisible } from '@/mvp'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import PageAccueil from '@/pages/PageAccueil.vue'
 
 /** Une route par page de l'arborescence (cahier fonctionnel). */
 export const routes: RouteRecordRaw[] = [
-  { path: '/', name: 'accueil', component: PageAccueil },
+  // MVP : l'accueil est le choix du niveau ; la liste des tournées passe à /tournees.
+  {
+    path: '/',
+    name: 'accueil',
+    component: MVP ? () => import('@/pages/PageNiveau.vue') : PageAccueil,
+  },
+  { path: '/tournees', name: 'tournees', component: PageAccueil },
   // Référentiels (étape 8) : chargés à la demande, au premier passage.
   { path: '/catalogue', name: 'catalogue', component: () => import('@/pages/PageCatalogue.vue') },
   {
@@ -44,6 +50,13 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/PagePlan.vue'),
     props: true,
   },
+  // Mode quai (cahier fonctionnel 4.5).
+  {
+    path: '/tournees/:id/quai',
+    name: 'quai',
+    component: () => import('@/pages/PageQuai.vue'),
+    props: true,
+  },
   {
     path: '/tournees/:tourneeId/commandes/nouvelle',
     name: 'nouvelle-commande',
@@ -77,8 +90,13 @@ export const routes: RouteRecordRaw[] = [
  * préparation, leurs commandes et leur plan relèvent de l'accueil (« / »).
  * `null` : page hors navigation (vitrine).
  */
-export function sectionDe(chemin: string): string | null {
-  if (chemin === '/' || chemin.startsWith('/tournees/')) return '/'
+export function sectionDe(chemin: string, mvp = MVP): string | null {
+  // MVP : « / » est le choix du niveau ; les tournées ont leur propre onglet.
+  if (mvp) {
+    if (chemin === '/') return '/'
+    if (chemin === '/tournees' || chemin.startsWith('/tournees/')) return '/tournees'
+  }
+  if (chemin === '/' || chemin === '/tournees' || chemin.startsWith('/tournees/')) return '/'
   const section = ['/catalogue', '/camions', '/attente'].find(
     (s) => chemin === s || chemin.startsWith(`${s}/`),
   )
@@ -91,4 +109,8 @@ export const routeur = createRouter({
 })
 
 // MVP : une page masquée, saisie à la main, ramène à l'accueil (src/mvp.ts).
-routeur.beforeEach((vers) => (pageVisible(vers.name) ? true : { name: 'accueil' }))
+routeur.beforeEach((vers) => {
+  if (!pageVisible(vers.name)) return { name: 'accueil' }
+  const remplacee = MVP && typeof vers.name === 'string' ? REDIRECTIONS_MVP[vers.name] : undefined
+  return remplacee ? { name: remplacee, params: vers.params } : true
+})

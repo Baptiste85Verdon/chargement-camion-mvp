@@ -133,6 +133,13 @@ async function charger() {
   enregistre.value = plan
   reportees.value = lignesReportees(elements)
   camion.value = tr.modeleCamionId ? await depots.camions.obtenir(tr.modeleCamionId) : null
+  // MVP : pas de page de préparation. Chaque tournée de démonstration a déjà
+  // son camion ; à la première ouverture, le plan est calculé directement.
+  if (MVP && !plan && camion.value && cmds.length) {
+    const { annonce: texte } = await calculerEtEnregistrer(depots, props.id, camion.value)
+    annonces.deposer(texte)
+    enregistre.value = await depots.plans.obtenirDernier(props.id)
+  }
 }
 
 onMounted(async () => {
@@ -214,12 +221,15 @@ const dateAffichee = computed(() =>
 )
 const ariane = computed(() => [
   { libelle: textes.navigation.accueil, vers: '/' },
-  {
-    libelle: tournee.value?.date
-      ? textes.preparation.ariane(dateAffichee.value)
-      : (tournee.value?.reference ?? ''),
-    vers: `/tournees/${props.id}`,
-  },
+  // MVP : la préparation est sautée, le fil d'Ariane passe par la liste des tournées.
+  MVP
+    ? { libelle: textes.navigation.tournees, vers: '/tournees' }
+    : {
+        libelle: tournee.value?.date
+          ? textes.preparation.ariane(dateAffichee.value)
+          : (tournee.value?.reference ?? ''),
+        vers: `/tournees/${props.id}`,
+      },
   { libelle: t.titre },
 ])
 
@@ -1267,8 +1277,11 @@ function clavierPage(evenement: KeyboardEvent) {
       }}</Badge>
     </template>
     <template v-if="tournee" #actions>
-      <LienBouton :vers="`/tournees/${props.id}`">{{ t.retourPreparation }}</LienBouton>
-      <LienBouton v-if="MVP" vers="/apercu-quai/" externe>{{ t.apercuQuai }}</LienBouton>
+      <LienBouton v-if="!MVP" :vers="`/tournees/${props.id}`">{{ t.retourPreparation }}</LienBouton>
+      <LienBouton v-else vers="/">{{ textes.niveau.navigation }}</LienBouton>
+      <LienBouton v-if="versionPlan" :vers="`/tournees/${props.id}/quai`" variante="principal">{{
+        textes.quai.entree
+      }}</LienBouton>
       <Bouton
         v-if="versionPlan && camion && modifiable && !versionPlan.aRecalculer"
         :desactive="occupe"
@@ -1346,7 +1359,8 @@ function clavierPage(evenement: KeyboardEvent) {
 
     <!-- Barre d'affichage : mode, étape, légende des commandes. -->
     <section class="barre" :aria-label="t.affichage">
-      <div class="barre__ligne">
+      <!-- MVP : pas de mode « Par étape » ici, le mode quai le remplace. -->
+      <div v-if="!MVP" class="barre__ligne">
         <Selecteur
           v-model="modeChoisi"
           :legende="t.affichage"
@@ -1408,7 +1422,7 @@ function clavierPage(evenement: KeyboardEvent) {
         <Bouton icone="annuler" :desactive="!peutAnnuler || occupe" @click="annuler">
           {{ tm.annuler }}
         </Bouton>
-        <span class="barre__aimantation">
+        <span v-if="!MVP" class="barre__aimantation">
           <Interrupteur v-model="aimantation" :libelle="tm.aimantation" />
           <span class="donnees barre__pas">{{ tm.pas }}</span>
         </span>
@@ -1474,6 +1488,7 @@ function clavierPage(evenement: KeyboardEvent) {
       <div class="plan-page__principal">
         <CadreVue
           v-model:vue="vue1"
+          :epure="MVP"
           :autre-vue="vue2"
           :camion="camion"
           :plan="planAffiche"
@@ -1483,7 +1498,7 @@ function clavierPage(evenement: KeyboardEvent) {
           :silhouettes="silhouettes"
           :selection="selection"
           :en-evidence="enEvidence"
-          :centre-gravite="centreGravite"
+          :centre-gravite="MVP ? null : centreGravite"
           :places="marquesPlaces"
           :en-deplacement="enCours?.uniteId ?? null"
           :glissable="ajustable && !occupe"
@@ -1497,6 +1512,7 @@ function clavierPage(evenement: KeyboardEvent) {
         />
         <CadreVue
           v-model:vue="vue2"
+          :epure="MVP"
           :autre-vue="vue1"
           :camion="camion"
           :plan="planAffiche"
@@ -1506,7 +1522,7 @@ function clavierPage(evenement: KeyboardEvent) {
           :silhouettes="silhouettes"
           :selection="selection"
           :en-evidence="enEvidence"
-          :centre-gravite="centreGravite"
+          :centre-gravite="MVP ? null : centreGravite"
           :places="marquesPlaces"
           :en-deplacement="enCours?.uniteId ?? null"
           :glissable="ajustable && !occupe"
@@ -1519,7 +1535,8 @@ function clavierPage(evenement: KeyboardEvent) {
           @choisir-place="poserSurPlace"
         />
 
-        <Carte :titre="t.placements" :sous-titre="t.placementsSousTitre">
+        <!-- MVP : le tableau des placements est masqué ; l'ordre de chargement reste l'alternative textuelle. -->
+        <Carte v-if="!MVP" :titre="t.placements" :sous-titre="t.placementsSousTitre">
           <div class="tableau-defilant" tabindex="0" role="region" :aria-label="t.placements">
             <table class="tableau placements">
               <thead>
@@ -1646,7 +1663,8 @@ function clavierPage(evenement: KeyboardEvent) {
           </template>
         </Carte>
 
-        <CarteEquilibre :mesure="mesure" :largeur="camion.largeur" />
+        <!-- MVP : interface épurée, sans le détail de l'équilibre de la charge. -->
+        <CarteEquilibre v-if="!MVP" :mesure="mesure" :largeur="camion.largeur" />
 
         <Carte
           ref="carteSelection"

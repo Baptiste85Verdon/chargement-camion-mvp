@@ -6,7 +6,7 @@ Elle ne garde que le parcours principal :
 1. choisir les commandes d'une tournée (et en ajouter depuis la liste d'attente) ;
 2. lancer le calcul du plan ;
 3. l'ajuster : glisser-déposer, clavier, changement d'orientation, recalcul, report ;
-4. voir l'**aperçu du mode quai** (maquette statique, `public/apercu-quai/`).
+4. le dérouler sur le quai, étape par étape (**mode quai**, pensé pour tablette).
 
 Le catalogue, les camions et la saisie des commandes restent dans le code mais
 sont masqués (`src/mvp.ts`), pour que les améliorations du projet personnel se
@@ -16,9 +16,10 @@ récupèrent par une simple fusion.
 npm run build:mvp   # construction du MVP (fichier .env.mvp) dans dist/
 ```
 
-Données : dépôts en mémoire remplis avec `supabase/seed-mvp.sql` (51 commandes
+Données : dépôts en mémoire remplis avec `supabase/seed-mvp.sql` (55 commandes
 autour de Nantes : tournée bien chargée, débordement, peu chargée, très
-chargée, grosse livraison de 25 commandes, 5 commandes en liste d'attente). Aucune base à brancher ; chaque
+chargée, grosse livraison de 25 commandes, camion bien rempli avec 4 commandes
+et 34 articles, 5 commandes en liste d'attente). Aucune base à brancher ; chaque
 visiteur repart du même jeu en rechargeant la page.
 
 ---

@@ -7,6 +7,7 @@
 // permise.
 import { type Axe, aimanter, flecheVersPas } from './aimantation'
 import { type Pose, type Position, poserAuPlusBas } from './ajustement'
+import { boiteDe, recouvrement, trouverUnite } from './geometrie'
 import type { Vue } from './projection'
 import type { Camion, Placement, Unite } from './types'
 
@@ -37,6 +38,62 @@ export function positionGlissee(depart: Position, vue: Vue, dx: number, dy: numb
   return position
 }
 
+/** Dimensions de l'article dans son orientation, sur x, y et z. */
+function encombrement(uniteId: string, orientation: Pose['orientation'], unites: Unite[]) {
+  const b = boiteDe(
+    { uniteId, x: 0, y: 0, z: 0, orientation, rang: 0 },
+    trouverUnite(uniteId, unites),
+  )
+  return { x: b.x1, y: b.y1, z: b.z1 }
+}
+
+/**
+ * MVP : l'article glissé reste dans la caisse. Tiré contre une paroi, il
+ * s'y arrête au lieu d'être refusé « hors de la caisse ».
+ */
+export function garderDansLaCaisse(
+  position: Position,
+  dims: { x: number; y: number; z: number },
+  camion: Camion,
+): Position {
+  const borner = (v: number, max: number) => Math.min(Math.max(v, 0), Math.max(0, max))
+  return {
+    x: borner(position.x, camion.longueur - dims.x),
+    y: borner(position.y, camion.largeur - dims.y),
+    z: borner(position.z, camion.hauteur - dims.z),
+  }
+}
+
+/**
+ * MVP : dans une vue de côté, l'article lâché en l'air retombe sur le
+ * support le plus haut qui se trouve sous lui, sans dépasser la hauteur où
+ * on le tient (plus un seuil, pour le poser sur un colis visé de près).
+ * Ainsi, monter une caisse sur un autre colis se fait d'un seul geste.
+ */
+export function poserSousLePointeur(
+  plan: Placement[],
+  uniteId: string,
+  position: Position,
+  orientation: Pose['orientation'],
+  seuil: number,
+  unites: Unite[],
+): number {
+  const emprise = boiteDe(
+    { uniteId, ...position, z: 0, orientation, rang: 0 },
+    trouverUnite(uniteId, unites),
+  )
+  let z = 0
+  for (const autre of plan) {
+    if (autre.uniteId === uniteId) continue
+    const b = boiteDe(autre, trouverUnite(autre.uniteId, unites))
+    const dessous =
+      recouvrement(emprise.x0, emprise.x1, b.x0, b.x1) > 0 &&
+      recouvrement(emprise.y0, emprise.y1, b.y0, b.y1) > 0
+    if (dessous && b.z1 <= position.z + seuil) z = Math.max(z, b.z1)
+  }
+  return z
+}
+
 /**
  * La pose proposée pendant le glisser (5.2) : la position glissée, aimantée
  * sur les deux axes de la vue si l'aimantation est active (seuil en mm), puis
@@ -54,7 +111,8 @@ export function poseGlissee(
   camion: Camion,
 ): Pose {
   const { horizontal, vertical } = axesVue(vue)
-  let position = positionGlissee(depart, vue, dx, dy)
+  const dims = encombrement(uniteId, depart.orientation, unites)
+  let position = garderDansLaCaisse(positionGlissee(depart, vue, dx, dy), dims, camion)
   if (aimantation.active) {
     position = aimanter(
       plan,
@@ -70,6 +128,19 @@ export function poseGlissee(
     position = {
       ...position,
       z: poserAuPlusBas(plan, uniteId, position, depart.orientation, unites),
+    }
+  } else {
+    // Vues de côté : l'article retombe sur ce qui est sous lui (MVP).
+    position = {
+      ...position,
+      z: poserSousLePointeur(
+        plan,
+        uniteId,
+        position,
+        depart.orientation,
+        Math.max(aimantation.seuil, dims.z / 2),
+        unites,
+      ),
     }
   }
   return { ...position, orientation: depart.orientation }

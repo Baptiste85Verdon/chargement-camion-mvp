@@ -23,6 +23,12 @@ export const PAGES_HORS_MVP: ReadonlySet<string> = new Set([
   'vitrine',
 ])
 
+/**
+ * Pages remplacées dans le MVP : la préparation d'une tournée est sautée,
+ * son adresse ouvre directement le plan (calculé à la première ouverture).
+ */
+export const REDIRECTIONS_MVP: Readonly<Record<string, string>> = { preparation: 'plan' }
+
 /** La page est-elle visible ? Toujours, hors MVP. */
 export function pageVisible(nom: string | symbol | null | undefined, mvp = MVP): boolean {
   return !mvp || typeof nom !== 'string' || !PAGES_HORS_MVP.has(nom)

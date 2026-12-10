@@ -4,7 +4,7 @@
  */
 export const textes = {
   application: {
-    nom: 'Plan de chargement',
+    nom: 'PilPoil',
     societe: 'Négoce de matériaux · dépôt de Nantes',
   },
   /** Accueil · tournées (capture 01, CF 4.1). */
@@ -145,7 +145,6 @@ export const textes = {
     aRecalculerAide:
       'La tournée a changé depuis le calcul (camion ou commandes) : ce plan ne lui correspond plus. Relancez le calcul.',
     relancer: 'Relancer le calcul',
-    apercuQuai: 'Aperçu du mode quai',
     calculEnCours: 'Calcul en cours…',
     affichage: "Mode d'affichage",
     modes: { complet: 'Plan complet', etape: 'Par étape' },
@@ -980,6 +979,19 @@ export const textes = {
       `, triée par ${colonne}, ordre ${sens === 'croissant' ? 'croissant' : 'décroissant'}`,
   },
 
+  /** Choix du niveau, première page du MVP. */
+  niveau: {
+    titre: 'Quel est votre niveau en chargement ?',
+    intro:
+      'Choisissez, nous vous proposons des livraisons à votre mesure. Vous pourrez changer à tout moment.',
+    legende: 'Votre niveau',
+    livraisons: 'Vos livraisons',
+    ouvrir: 'Ouvrir',
+    ouvrirLong: (titre: string) => `Ouvrir la livraison : ${titre}`,
+    toutes: 'Voir toutes les tournées',
+    navigation: 'Choisir un niveau',
+  },
+
   /** Module « Signaler » du MVP : retours des testeurs, sur toutes les pages. */
   retour: {
     ouvrir: 'Signaler',
@@ -1005,6 +1017,39 @@ export const textes = {
         tropLong: 'Raccourcissez le message à 2 000 caractères.',
       },
       email: { format: 'Vérifiez l’adresse, par exemple nom@entreprise.fr.' },
+    },
+  },
+
+  /** Mode quai (cahier fonctionnel 4.5, capture 05). */
+  quai: {
+    titre: 'Mode quai',
+    entree: 'Passer en mode quai',
+    quitter: 'Quitter le mode quai',
+    sansPlan:
+      'Cette tournée n’a pas encore de plan. Lancez le calcul avant de passer en mode quai.',
+    allerAuPlan: 'Aller au plan',
+    progression: (charges: number, total: number) =>
+      `${charges} article${charges > 1 ? 's' : ''} chargé${charges > 1 ? 's' : ''} sur ${total}`,
+    equilibre: 'Équilibre :',
+    etape: (n: number, total: number) => `Étape ${n} sur ${total}`,
+    valider: 'Valider l’étape',
+    precedente: 'Étape précédente',
+    distanceFond: 'Distance au fond',
+    paroiGauche: 'Paroi gauche',
+    hauteur: 'Hauteur',
+    dimensions: 'Dimensions',
+    poids: 'Poids',
+    fragile: 'Fragile : rien de lourd dessus.',
+    vues: 'Vues du camion à cette étape',
+    annonceValidee: (repere: string, suivante: string) =>
+      `${repere} chargé. Étape suivante : ${suivante}.`,
+    annonceRetour: (repere: string) => `${repere} remis à charger.`,
+    termine: {
+      titre: 'Chargement terminé',
+      texte: (total: number) =>
+        `Les ${total} articles sont dans le camion, dans l’ordre du plan. Le camion peut partir.`,
+      recommencer: 'Recommencer le chargement',
+      retourPlan: 'Revenir au plan',
     },
   },
 
