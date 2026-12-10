@@ -114,6 +114,18 @@ function toucheEnLargeur(b: Boite, autres: Occupation[], camion: Camion): boolea
 }
 
 /**
+ * Un article qui n'est pas debout, posé en `b`, est-il bien calé par les
+ * boîtes déjà posées : contact côté fond et d'au moins un côté en largeur ?
+ * C'est la règle de `diagnostiquerCalage`, utilisée ici par le placeur pour
+ * préférer les places bien calées. Les contacts ne font que s'ajouter quand
+ * d'autres articles arrivent : bien calé au moment de la pose, il le reste.
+ */
+export function estBienCaleAPlat(b: Boite, autres: Boite[], camion: Camion): boolean {
+  const occupations = autres.map((boite) => ({ boite }) as Occupation)
+  return toucheCoteFond(b, occupations) && toucheEnLargeur(b, occupations, camion)
+}
+
+/**
  * Liste les unités mal calées du plan, dans l'ordre du plan : les articles
  * debout qui enfreignent RG-19 et les autres articles sans contact côté fond
  * ou sans contact en largeur. C'est un avertissement, jamais un refus.

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { chargerJeuEssai } from '../../tests/jeux-essai/charger'
 import { diagnostiquerCalage } from './calage'
-import { placer, placerVariante, trierUnites } from './placeur'
+import { type Essai, meilleurEssai, placer, placerVariante, trierUnites } from './placeur'
 import type { Camion, Placement, Unite } from './types'
 import { validerPlan } from './validateur'
 
@@ -215,5 +215,29 @@ describe('placer : jeu d’essai « couloirs »', () => {
 
   it('ne laisse aucun article mal calé', () => {
     expect(diagnostiquerCalage(placements, jeu.unites, jeu.camion)).toEqual([])
+  })
+})
+
+describe('MVP : le placeur préfère une place bien calée (RG-19)', () => {
+  const essai = (front: number, bienCale: boolean): Essai => ({
+    placement: { uniteId: 'U', x: 0, y: 0, z: 0, orientation: 'aPlat', rang: 1 },
+    boite: { x0: 0, x1: front, y0: 0, y1: 100, z0: 0, z1: 100 },
+    front,
+    appuiComplet: true,
+    contact: 0,
+    bienCale,
+    ecartAxe: 0,
+  })
+
+  it('RG-19 : retient la place bien calée, même moins compacte', () => {
+    const compacteMalCalee = essai(1000, false)
+    const caleePlusLoin = essai(3000, true)
+    expect(meilleurEssai([compacteMalCalee, caleePlusLoin])).toBe(caleePlusLoin)
+  })
+
+  it('RG-19 : sans place bien calée, garde le choix habituel', () => {
+    const a = essai(1000, false)
+    const b = essai(3000, false)
+    expect(meilleurEssai([a, b])).toBe(a)
   })
 })
