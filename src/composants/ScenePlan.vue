@@ -126,7 +126,10 @@ onMounted(() => {
   })
   observateur.observe(toile.value)
 })
-onBeforeUnmount(() => observateur?.disconnect())
+onBeforeUnmount(() => {
+  observateur?.disconnect()
+  oublierSaisie()
+})
 
 const echelle = computed(() => largeurPx.value / cadrage.value.largeur)
 const enMm = (px: number) => px / echelle.value
@@ -571,13 +574,43 @@ let ignorerClic = false
 const saisi = ref<string | null>(null)
 
 function saisirArticle(e: PointerEvent, uniteId: string) {
+  // Un deuxième doigt pendant une saisie : c'est un pincement, pas un glisser.
+  if (saisie && e.pointerId !== saisie.pointeur) {
+    abandonnerPourPincement()
+    return
+  }
   if (!props.glissable || e.button !== 0 || doigts.size > 1) return
   saisie = { uniteId, pointeur: e.pointerId, x: e.clientX, y: e.clientY, commence: false }
-  ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
+  // On écoute la fenêtre plutôt que de capturer le pointeur sur le bouton :
+  // dès que l'article est choisi, le plan le redessine au-dessus des autres,
+  // ce qui déplace son bouton dans la page et ferait perdre la capture.
+  window.addEventListener('pointermove', deplacerArticle)
+  window.addEventListener('pointerup', lacherArticle)
+  window.addEventListener('pointercancel', interrompreGlisser)
+}
+
+function oublierSaisie() {
+  saisie = null
+  saisi.value = null
+  window.removeEventListener('pointermove', deplacerArticle)
+  window.removeEventListener('pointerup', lacherArticle)
+  window.removeEventListener('pointercancel', interrompreGlisser)
+}
+
+/** Deux doigts sur le plan : on rend la main au zoom, l'article reprend sa place. */
+function abandonnerPourPincement() {
+  if (!saisie) return
+  const { uniteId, commence } = saisie
+  oublierSaisie()
+  if (commence) emit('annulerGlisser', uniteId)
 }
 
 function deplacerArticle(e: PointerEvent) {
   if (!saisie || e.pointerId !== saisie.pointeur) return
+  if (doigts.size > 1) {
+    abandonnerPourPincement()
+    return
+  }
   const dxPx = e.clientX - saisie.x
   const dyPx = e.clientY - saisie.y
   if (!saisie.commence) {
@@ -592,8 +625,7 @@ function deplacerArticle(e: PointerEvent) {
 function lacherArticle(e: PointerEvent) {
   if (!saisie || e.pointerId !== saisie.pointeur) return
   const { uniteId, commence } = saisie
-  saisie = null
-  saisi.value = null
+  oublierSaisie()
   if (!commence) return
   ignorerClic = true
   // Le clic arrive juste après le lâcher ; au-delà, on l'oublie.
@@ -604,8 +636,7 @@ function lacherArticle(e: PointerEvent) {
 function interrompreGlisser(e: PointerEvent) {
   if (!saisie || e.pointerId !== saisie.pointeur) return
   const { uniteId, commence } = saisie
-  saisie = null
-  saisi.value = null
+  oublierSaisie()
   if (commence) emit('annulerGlisser', uniteId)
 }
 
@@ -621,8 +652,7 @@ function toucheArticle(uniteId: string, e: KeyboardEvent) {
   // Échap pendant un glisser : l'article reprend sa place.
   if (e.key === 'Escape' && saisie?.commence && saisie.uniteId === uniteId) {
     e.preventDefault()
-    saisie = null
-    saisi.value = null
+    oublierSaisie()
     emit('annulerGlisser', uniteId)
     return
   }
@@ -940,10 +970,6 @@ const ratio = computed(() => taille.value.largeur / taille.value.hauteur)
             @click="cliquerArticle(b.uniteId)"
             @keydown="toucheArticle(b.uniteId, $event)"
             @pointerdown="saisirArticle($event, b.uniteId)"
-            @pointermove="deplacerArticle"
-            @pointerup="lacherArticle"
-            @pointercancel="interrompreGlisser"
-            @lostpointercapture="interrompreGlisser"
             @mouseenter="survol = b.uniteId"
             @mouseleave="survol = null"
             @focus="survol = b.uniteId"
