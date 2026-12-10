@@ -26,7 +26,8 @@ export const NIVEAUX: readonly DefinitionNiveau[] = [
       {
         reference: 'T-2026-203',
         titre: 'Une petite livraison',
-        description: '3 commandes, un grand camion : pour comprendre le principe.',
+        description:
+          '3 commandes, des fenêtres, des plaques et une palette : pour comprendre le principe.',
       },
     ],
   },

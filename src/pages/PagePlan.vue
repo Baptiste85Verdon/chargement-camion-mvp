@@ -167,8 +167,9 @@ const placements = computed(() => lecture.value.placements)
 const unites = computed(() => lecture.value.unites)
 
 /** Articles mal calés (RG-19, 5.16), dans l'ordre du plan. */
+// MVP : pas d'alerte « mal calé » pour l'instant (interface épurée, issue #7).
 const malCales = computed(() =>
-  camion.value ? diagnostiquerCalage(placements.value, unites.value, camion.value) : [],
+  !MVP && camion.value ? diagnostiquerCalage(placements.value, unites.value, camion.value) : [],
 )
 
 /** Équilibre au départ puis après chaque livraison (RG-20, 4.5). */
