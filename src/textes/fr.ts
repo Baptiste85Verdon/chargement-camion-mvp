@@ -4,7 +4,7 @@
  */
 export const textes = {
   application: {
-    nom: 'PilPoil',
+    nom: 'PILPOIL',
     societe: 'Négoce de matériaux · dépôt de Nantes',
   },
   /** Accueil · tournées (capture 01, CF 4.1). */
@@ -991,7 +991,7 @@ export const textes = {
 
   /** Choix du niveau, première page du MVP. */
   niveau: {
-    titre: 'Testez PilPoil sur une livraison à votre mesure',
+    titre: 'Testez PILPOIL sur une livraison à votre mesure',
     intro:
       'Indiquez votre expérience du chargement : nous vous proposons des livraisons adaptées. Vous pourrez en changer à tout moment.',
     legende: 'Votre expérience du chargement',

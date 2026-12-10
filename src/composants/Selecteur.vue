@@ -136,8 +136,8 @@ const nom = useId()
 .selecteur--encre .selecteur__option--choisie {
   position: relative;
   color: var(--surface);
-  background: var(--encre);
-  border-color: var(--encre);
+  background: var(--marque);
+  border-color: var(--marque);
 }
 
 .selecteur--info .selecteur__option--choisie {

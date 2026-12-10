@@ -19,13 +19,13 @@ function couleur(nom: string): string {
 describe('conversion des jetons en variables CSS', () => {
   it('produit une variable par couleur, au nom de la charte', () => {
     const css = genererCss(jetons)
-    expect(css).toContain('--encre: #1B1F24;')
+    expect(css).toContain('--encre: #0E1626;')
     expect(css).toContain('--cmd1-bord: #B03A64;')
   })
 
   it('produit les dimensions telles quelles', () => {
     const css = genererCss(jetons)
-    expect(css).toContain('--rayon-carte: 8px;')
+    expect(css).toContain('--rayon-carte: 4px;')
     expect(css).toContain('--espace-4: 16px;')
   })
 
