@@ -47,6 +47,10 @@ const props = defineProps<{
   places?: readonly { uniteId: string; pose: Pose; libelle: string }[]
   /** Article déplacé au clavier (5.3). */
   enDeplacement?: string | null
+  /** Glisser-déposer des articles possible (5.1). */
+  glissable?: boolean
+  /** Verdict de la position en cours de l'article déplacé. */
+  deplacementPermis?: boolean | null
 }>()
 
 const vue = defineModel<Vue>('vue', { required: true })
@@ -55,6 +59,10 @@ const emit = defineEmits<{
   /** Une touche pressée sur un article, et la vue qui a le focus (5.3). */
   touche: [uniteId: string, evenement: KeyboardEvent, vue: Vue]
   choisirPlace: [rang: number]
+  /** Un article glissé dans cette vue (5.1) : chemin en mm de la vue, seuil d'aimantation en mm. */
+  glisserArticle: [uniteId: string, dx: number, dy: number, seuil: number, vue: Vue]
+  lacherArticle: [uniteId: string]
+  annulerGlisser: [uniteId: string]
 }>()
 
 const t = textes.plan
@@ -209,7 +217,12 @@ const mm = (v: number) => formaterMillimetres(v)
       :titre="t.titresVues[vue]"
       :places="props.places"
       :en-deplacement="props.enDeplacement"
+      :glissable="props.glissable"
+      :deplacement-permis="props.deplacementPermis"
       @selectionner="emit('selectionner', $event)"
+      @glisser-article="(id, dx, dy, seuil) => emit('glisserArticle', id, dx, dy, seuil, vue)"
+      @lacher-article="emit('lacherArticle', $event)"
+      @annuler-glisser="emit('annulerGlisser', $event)"
       @touche="(id, e) => emit('touche', id, e, vue)"
       @choisir-place="emit('choisirPlace', $event)"
     />

@@ -38,6 +38,7 @@ import { textes } from '@/textes/fr'
 import Icone from './Icone.vue'
 import LigneCote from './LigneCote.vue'
 import { type Cadrage, centreDe, deplacerCadrage, pincer, zoomAutour, zoomDe } from './cadrage'
+import { SEUIL_AIMANTATION_PX } from '@/domaine/constantes'
 import { formaterMillimetres } from './format'
 import type { InfoArticle } from './info-article'
 import { teinteCommande } from './teinte-commande'
@@ -72,6 +73,10 @@ const props = defineProps<{
    * passe derrière un autre article, pour garder le focus et les flèches.
    */
   enDeplacement?: string | null
+  /** Les articles peuvent-ils être glissés à la souris, au doigt ou au stylet (5.1) ? */
+  glissable?: boolean
+  /** Verdict de la position en cours de l'article déplacé : permise, refusée, ou rien. */
+  deplacementPermis?: boolean | null
 }>()
 
 const cadrage = defineModel<Cadrage>('cadrage', { required: true })
@@ -81,6 +86,16 @@ const emit = defineEmits<{
   touche: [uniteId: string, evenement: KeyboardEvent]
   /** Une marque « + » choisie : son rang dans `places`. */
   choisirPlace: [rang: number]
+  /**
+   * Un article glissé (5.1) : chemin parcouru depuis le début du geste, en mm
+   * de la vue (vers la droite et vers le bas de l'écran), et seuil
+   * d'aimantation converti en mm à l'échelle actuelle.
+   */
+  glisserArticle: [uniteId: string, dx: number, dy: number, seuil: number]
+  /** L'article glissé est lâché : la position est à contrôler. */
+  lacherArticle: [uniteId: string]
+  /** Le geste est interrompu (Échap, pointeur perdu) : l'article reprend sa place. */
+  annulerGlisser: [uniteId: string]
 }>()
 
 const t = textes.plan
@@ -536,6 +551,84 @@ function finirGlisse(e: PointerEvent) {
   glisse = null
 }
 
+// --- Glisser-déposer d'un article (5.1, 5.2) ------------------------------------
+// Pointer Events : souris, doigt et stylet passent par le même code. Le geste
+// ne commence qu'après quelques pixels, pour qu'un simple clic ou toucher
+// sélectionne toujours l'article.
+
+/** Distance en pixels avant que l'appui devienne un glisser. */
+const SEUIL_DEBUT_GLISSER = 4
+
+let saisie: {
+  uniteId: string
+  pointeur: number
+  x: number
+  y: number
+  commence: boolean
+} | null = null
+/** Un glisser vient de finir : le clic qui suit ne doit pas changer la sélection. */
+let ignorerClic = false
+const saisi = ref<string | null>(null)
+
+function saisirArticle(e: PointerEvent, uniteId: string) {
+  if (!props.glissable || e.button !== 0 || doigts.size > 1) return
+  saisie = { uniteId, pointeur: e.pointerId, x: e.clientX, y: e.clientY, commence: false }
+  ;(e.currentTarget as Element).setPointerCapture?.(e.pointerId)
+}
+
+function deplacerArticle(e: PointerEvent) {
+  if (!saisie || e.pointerId !== saisie.pointeur) return
+  const dxPx = e.clientX - saisie.x
+  const dyPx = e.clientY - saisie.y
+  if (!saisie.commence) {
+    if (Math.hypot(dxPx, dyPx) < SEUIL_DEBUT_GLISSER) return
+    saisie.commence = true
+    saisi.value = saisie.uniteId
+  }
+  e.preventDefault()
+  emit('glisserArticle', saisie.uniteId, enMm(dxPx), enMm(dyPx), enMm(SEUIL_AIMANTATION_PX))
+}
+
+function lacherArticle(e: PointerEvent) {
+  if (!saisie || e.pointerId !== saisie.pointeur) return
+  const { uniteId, commence } = saisie
+  saisie = null
+  saisi.value = null
+  if (!commence) return
+  ignorerClic = true
+  // Le clic arrive juste après le lâcher ; au-delà, on l'oublie.
+  setTimeout(() => (ignorerClic = false), 0)
+  emit('lacherArticle', uniteId)
+}
+
+function interrompreGlisser(e: PointerEvent) {
+  if (!saisie || e.pointerId !== saisie.pointeur) return
+  const { uniteId, commence } = saisie
+  saisie = null
+  saisi.value = null
+  if (commence) emit('annulerGlisser', uniteId)
+}
+
+function cliquerArticle(uniteId: string) {
+  if (ignorerClic) {
+    ignorerClic = false
+    return
+  }
+  emit('selectionner', uniteId)
+}
+
+function toucheArticle(uniteId: string, e: KeyboardEvent) {
+  // Échap pendant un glisser : l'article reprend sa place.
+  if (e.key === 'Escape' && saisie?.commence && saisie.uniteId === uniteId) {
+    e.preventDefault()
+    saisie = null
+    saisi.value = null
+    emit('annulerGlisser', uniteId)
+    return
+  }
+  emit('touche', uniteId, e)
+}
+
 const DEPLACEMENTS: Record<string, [number, number]> = {
   ArrowLeft: [-1, 0],
   ArrowRight: [1, 0],
@@ -827,6 +920,14 @@ const ratio = computed(() => taille.value.largeur / taille.value.hauteur)
             :key="b.uniteId"
             type="button"
             class="calque__bouton"
+            :class="{
+              'calque__bouton--glissable': props.glissable,
+              'calque__bouton--saisi': saisi === b.uniteId,
+              'calque__bouton--permis':
+                props.enDeplacement === b.uniteId && props.deplacementPermis === true,
+              'calque__bouton--refuse':
+                props.enDeplacement === b.uniteId && props.deplacementPermis === false,
+            }"
             :aria-label="nomBloc(b)"
             :aria-pressed="props.selection.includes(b.uniteId)"
             :data-unite="b.uniteId"
@@ -836,8 +937,13 @@ const ratio = computed(() => taille.value.largeur / taille.value.hauteur)
               width: pctL(b.rect.largeur),
               height: pctH(b.rect.hauteur),
             }"
-            @click="emit('selectionner', b.uniteId)"
-            @keydown="emit('touche', b.uniteId, $event)"
+            @click="cliquerArticle(b.uniteId)"
+            @keydown="toucheArticle(b.uniteId, $event)"
+            @pointerdown="saisirArticle($event, b.uniteId)"
+            @pointermove="deplacerArticle"
+            @pointerup="lacherArticle"
+            @pointercancel="interrompreGlisser"
+            @lostpointercapture="interrompreGlisser"
             @mouseenter="survol = b.uniteId"
             @mouseleave="survol = null"
             @focus="survol = b.uniteId"
@@ -1301,6 +1407,28 @@ const ratio = computed(() => taille.value.largeur / taille.value.hauteur)
 }
 
 /* Focus clavier : double anneau décalé de 2 px (5.14), cumulable avec la sélection. */
+.calque__bouton--glissable {
+  cursor: grab;
+  touch-action: none;
+}
+
+/* L'article saisi flotte au-dessus du plan : seule ombre du plan (charte). */
+.calque__bouton--saisi {
+  z-index: 2;
+  cursor: grabbing;
+  box-shadow: var(--ombre-flottant);
+}
+
+/* Verdict pendant le déplacement : contour plein si permis, tireté si refusé ;
+   le bandeau du déplacement en cours le dit aussi en texte (couleur jamais seule). */
+.calque__bouton--permis {
+  outline: var(--focus) solid var(--action);
+}
+
+.calque__bouton--refuse {
+  outline: var(--focus) dashed var(--erreur);
+}
+
 .calque__bouton:focus-visible {
   z-index: 1;
   outline: var(--focus) solid var(--action);

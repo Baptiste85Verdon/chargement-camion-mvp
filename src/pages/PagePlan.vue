@@ -43,6 +43,7 @@ import { decrireEtape, repereArticle } from '@/domaine/contenu-vue'
 import { encombrement } from '@/domaine/encombrement'
 import { mesurerEquilibre, type MesureEquilibre } from '@/domaine/equilibre'
 import type { FicheArticle, ModeleCamion, PlanChargement, Tournee } from '@/domaine/modele'
+import { poseGlissee } from '@/domaine/glisser'
 import { placerDepuisZone, proposerPlaces } from '@/domaine/places'
 import { type Vue, vuesOuVisible } from '@/domaine/projection'
 import {
@@ -890,6 +891,49 @@ async function validerEnCours() {
   enCours.value = null
 }
 
+// --- Glisser-déposer (5.1, 5.2) ------------------------------------------------------
+// Même chemin que le clavier : la pose proposée devient le déplacement en
+// cours (`enCours`), contrôlé en direct par le bandeau et le contour, puis
+// validé au lâcher par `validerEnCours`, avec le même enregistrement.
+
+/** Pose de l'article au début du glisser : le geste se mesure depuis elle. */
+let origineGlisser: { uniteId: string; pose: Pose } | null = null
+
+function glisserArticle(uniteId: string, dx: number, dy: number, seuil: number, vue: Vue) {
+  const cam = camion.value
+  const p = placements.value.find((x) => x.uniteId === uniteId)
+  if (!ajustable.value || !cam || !p || occupe.value) return
+  if (origineGlisser?.uniteId !== uniteId) {
+    origineGlisser = { uniteId, pose: { x: p.x, y: p.y, z: p.z, orientation: p.orientation } }
+    if (selection.value.length !== 1 || selection.value[0] !== uniteId) selection.value = [uniteId]
+    placesProposees.value = null
+    refus.value = null
+  }
+  const pose = poseGlissee(
+    placements.value,
+    uniteId,
+    origineGlisser.pose,
+    vue,
+    dx,
+    dy,
+    { active: aimantation.value, seuil },
+    unites.value,
+    cam,
+  )
+  enCours.value = { uniteId, pose }
+}
+
+async function lacherArticle(uniteId: string) {
+  origineGlisser = null
+  if (enCours.value?.uniteId !== uniteId) return
+  await validerEnCours()
+}
+
+function annulerGlisser(uniteId: string) {
+  origineGlisser = null
+  if (enCours.value?.uniteId === uniteId) annulerEnCours()
+}
+
 /** Échap : l'article reprend sa place. */
 function annulerEnCours() {
   const c = enCours.value
@@ -1440,7 +1484,12 @@ function clavierPage(evenement: KeyboardEvent) {
           :centre-gravite="centreGravite"
           :places="marquesPlaces"
           :en-deplacement="enCours?.uniteId ?? null"
+          :glissable="ajustable && !occupe"
+          :deplacement-permis="etatEnCours?.permise ?? null"
           @selectionner="selectionner"
+          @glisser-article="glisserArticle"
+          @lacher-article="lacherArticle"
+          @annuler-glisser="annulerGlisser"
           @touche="toucheArticle"
           @choisir-place="poserSurPlace"
         />
@@ -1458,7 +1507,12 @@ function clavierPage(evenement: KeyboardEvent) {
           :centre-gravite="centreGravite"
           :places="marquesPlaces"
           :en-deplacement="enCours?.uniteId ?? null"
+          :glissable="ajustable && !occupe"
+          :deplacement-permis="etatEnCours?.permise ?? null"
           @selectionner="selectionner"
+          @glisser-article="glisserArticle"
+          @lacher-article="lacherArticle"
+          @annuler-glisser="annulerGlisser"
           @touche="toucheArticle"
           @choisir-place="poserSurPlace"
         />
