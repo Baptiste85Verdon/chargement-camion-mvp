@@ -8,3 +8,4 @@ docs
 *.md
 src/styles/plan-de-chargement.tokens.json
 tests/jeux-essai
+public/apercu-quai/

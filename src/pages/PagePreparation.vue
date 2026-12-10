@@ -52,6 +52,7 @@ import {
   premiereMajuscule,
 } from '@/composants/format'
 import { utiliserVerification } from '@/composants/verification'
+import { MVP } from '@/mvp'
 
 const props = defineProps<{ id: string }>()
 
@@ -391,7 +392,7 @@ async function lancer() {
         premiereMajuscule(textes.statutsTournee[tournee.statut])
       }}</Badge>
     </template>
-    <template v-if="tournee" #actions>
+    <template v-if="tournee && !MVP" #actions>
       <Bouton @click="confirmationTournee = true">{{ t.supprimer }}</Bouton>
     </template>
   </EntetePage>
@@ -407,7 +408,7 @@ async function lancer() {
     <div class="preparation__principal">
       <!-- 1. Date et camion -->
       <Carte :titre="t.dateCamion">
-        <template #actions>
+        <template v-if="!MVP" #actions>
           <RouterLink to="/camions" class="lien">{{ t.gererCamions }}</RouterLink>
         </template>
         <div class="date">
@@ -487,7 +488,7 @@ async function lancer() {
             {{ t.ajouterAttente }}
             <Badge v-if="attente.nombre">{{ attente.nombre }}</Badge>
           </LienBouton>
-          <LienBouton :vers="`/tournees/${tournee.id}/commandes/nouvelle`" icone="plus">
+          <LienBouton v-if="!MVP" :vers="`/tournees/${tournee.id}/commandes/nouvelle`" icone="plus">
             {{ t.saisir }}
           </LienBouton>
         </template>
@@ -546,7 +547,9 @@ async function lancer() {
                   <span class="commande__identite">
                     <CodeCommande :numero="c.commande.rangLivraison ?? i + 1" />
                     <span>
+                      <span v-if="MVP">{{ c.commande.destination }}</span>
                       <RouterLink
+                        v-else
                         :to="`/tournees/${tournee.id}/commandes/${c.commande.id}`"
                         class="commande__lien"
                         >{{ c.commande.destination }}</RouterLink
@@ -583,14 +586,14 @@ async function lancer() {
                       :desactive="i === commandes.length - 1"
                       @click="decaler(i, 1)"
                     />
-                    <Bouton taille="petite" variante="texte" @click="aSupprimer = c">
+                    <Bouton v-if="!MVP" taille="petite" variante="texte" @click="aSupprimer = c">
                       {{ t.supprimerCommande }}
                       <span class="visuellement-cache">{{ c.commande.destination }}</span>
                     </Bouton>
                   </span>
                 </td>
                 <td class="commande__chevron">
-                  <Icone nom="chevron-droite" :taille="16" />
+                  <Icone v-if="!MVP" nom="chevron-droite" :taille="16" />
                 </td>
               </tr>
             </tbody>

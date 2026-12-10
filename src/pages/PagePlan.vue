@@ -44,6 +44,7 @@ import { encombrement } from '@/domaine/encombrement'
 import { mesurerEquilibre, type MesureEquilibre } from '@/domaine/equilibre'
 import type { FicheArticle, ModeleCamion, PlanChargement, Tournee } from '@/domaine/modele'
 import { poseGlissee } from '@/domaine/glisser'
+import { MVP } from '@/mvp'
 import { placerDepuisZone, proposerPlaces } from '@/domaine/places'
 import { type Vue, vuesOuVisible } from '@/domaine/projection'
 import {
@@ -1267,6 +1268,7 @@ function clavierPage(evenement: KeyboardEvent) {
     </template>
     <template v-if="tournee" #actions>
       <LienBouton :vers="`/tournees/${props.id}`">{{ t.retourPreparation }}</LienBouton>
+      <LienBouton v-if="MVP" vers="/apercu-quai/" externe>{{ t.apercuQuai }}</LienBouton>
       <Bouton
         v-if="versionPlan && camion && modifiable && !versionPlan.aRecalculer"
         :desactive="occupe"

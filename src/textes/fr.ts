@@ -145,6 +145,7 @@ export const textes = {
     aRecalculerAide:
       'La tournée a changé depuis le calcul (camion ou commandes) : ce plan ne lui correspond plus. Relancez le calcul.',
     relancer: 'Relancer le calcul',
+    apercuQuai: 'Aperçu du mode quai',
     calculEnCours: 'Calcul en cours…',
     affichage: "Mode d'affichage",
     modes: { complet: 'Plan complet', etape: 'Par étape' },

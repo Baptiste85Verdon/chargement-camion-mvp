@@ -5,7 +5,17 @@ import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'coverage/**', 'playwright-report/**', 'test-results/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'coverage/**',
+      'playwright-report/**',
+      'test-results/**',
+      // Maquette du mode quai, copiée telle quelle pour l'aperçu du MVP.
+      'public/apercu-quai/**',
+      '.pw-local.config.ts',
+    ],
+  },
 
   js.configs.recommended,
   ...tseslint.configs.strict,

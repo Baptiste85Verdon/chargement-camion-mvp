@@ -5,19 +5,23 @@
 // - la mémoire, avec `VITE_DONNEES=memoire` : les dépôts démarrent avec la
 //   base d'exemple de `supabase/seed.sql` (RG-01) et tout est perdu au
 //   rechargement de la page. Les tests de bout en bout s'en servent pour ne
-//   jamais écrire dans la vraie base (`playwright.config.ts`).
+//   jamais écrire dans la vraie base (`playwright.config.ts`) ;
+// - la démonstration du MVP, avec `VITE_DONNEES=demo` : dépôts en mémoire
+//   remplis avec `supabase/seed-mvp.sql`, le jeu de test du challenge.
 import type { Depots } from './depots'
 
 export async function creerDepots(
   source: string | undefined = import.meta.env.VITE_DONNEES,
 ): Promise<Depots> {
-  if (source === 'memoire') {
-    // Imports à la demande : seed.sql n'entre dans l'application que dans ce mode.
+  if (source === 'memoire' || source === 'demo') {
+    // Imports à la demande : le jeu de données n'entre dans l'application que dans ce mode.
     const [{ creerDepotsEnMemoire }, { lireDonneesDemarrage }, { default: sql }] =
       await Promise.all([
         import('./memoire'),
         import('./demarrage'),
-        import('../../supabase/seed.sql?raw'),
+        source === 'demo'
+          ? import('../../supabase/seed-mvp.sql?raw')
+          : import('../../supabase/seed.sql?raw'),
       ])
     return creerDepotsEnMemoire(lireDonneesDemarrage(sql))
   }

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import { MVP } from '@/mvp'
 import { sectionDe } from '@/router'
 import { useAttente } from '@/stores/attente'
 import { utiliserDepots } from '@/stores/depots'
@@ -13,10 +14,10 @@ import Badge from '@/composants/Badge.vue'
  */
 const entrees = [
   { libelle: textes.navigation.tournees, vers: '/' },
-  { libelle: textes.navigation.catalogue, vers: '/catalogue' },
-  { libelle: textes.navigation.camions, vers: '/camions' },
+  { libelle: textes.navigation.catalogue, vers: '/catalogue', horsMvp: true },
+  { libelle: textes.navigation.camions, vers: '/camions', horsMvp: true },
   { libelle: textes.navigation.attente, vers: '/attente', badge: true },
-]
+].filter((e) => !(MVP && e.horsMvp))
 
 /**
  * L'onglet de la section reste actif sur ses sous-pages. aria-current vaut
