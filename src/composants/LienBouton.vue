@@ -16,13 +16,32 @@ const props = withDefaults(
     icone?: NomIcone
     /** Nom accessible plus précis que le texte visible (« Ouvrir la fiche Porteur 7,2 m »). */
     libelle?: string
+    /** Page servie hors de l'application (aperçu statique) : un simple lien `<a>`. */
+    externe?: boolean
   }>(),
-  { variante: 'secondaire', taille: 'normale', icone: undefined, libelle: undefined },
+  {
+    variante: 'secondaire',
+    taille: 'normale',
+    icone: undefined,
+    libelle: undefined,
+    externe: false,
+  },
 )
 </script>
 
 <template>
+  <a
+    v-if="props.externe"
+    :href="String(props.vers)"
+    class="lien-bouton"
+    :class="[`lien-bouton--${props.variante}`, `lien-bouton--${props.taille}`]"
+    :aria-label="props.libelle"
+  >
+    <Icone v-if="props.icone" :nom="props.icone" :taille="props.taille === 'petite' ? 16 : 20" />
+    <slot />
+  </a>
   <RouterLink
+    v-else
     :to="props.vers"
     class="lien-bouton"
     :class="[`lien-bouton--${props.variante}`, `lien-bouton--${props.taille}`]"

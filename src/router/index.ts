@@ -1,3 +1,4 @@
+import { pageVisible } from '@/mvp'
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 import PageAccueil from '@/pages/PageAccueil.vue'
 
@@ -88,3 +89,6 @@ export const routeur = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes,
 })
+
+// MVP : une page masquée, saisie à la main, ramène à l'accueil (src/mvp.ts).
+routeur.beforeEach((vers) => (pageVisible(vers.name) ? true : { name: 'accueil' }))

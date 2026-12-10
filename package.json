@@ -16,7 +16,8 @@
     "test:e2e": "playwright test",
     "lint": "eslint . && stylelint \"src/**/*.{css,vue}\" && prettier --check .",
     "format": "prettier --write .",
-    "typecheck": "vue-tsc --build"
+    "typecheck": "vue-tsc --build",
+    "build:mvp": "npm run tokens && vue-tsc --build && vite build --mode mvp"
   },
   "dependencies": {
     "@fontsource/ibm-plex-mono": "^5.3.0",

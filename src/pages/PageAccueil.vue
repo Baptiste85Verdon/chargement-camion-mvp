@@ -30,6 +30,7 @@ import EntetePage from '@/composants/EntetePage.vue'
 import TableauTriable, { type ColonneTableau } from '@/composants/TableauTriable.vue'
 import type { EtatTri } from '@/composants/tri'
 import { formaterJour, formaterMillimetres, premiereMajuscule } from '@/composants/format'
+import { MVP } from '@/mvp'
 
 const t = textes.accueil
 const depots = utiliserDepots()
@@ -176,11 +177,11 @@ async function creer() {
     </div>
 
     <nav class="raccourcis" :aria-label="t.raccourcis">
-      <RouterLink to="/catalogue" class="raccourci">
+      <RouterLink v-if="!MVP" to="/catalogue" class="raccourci">
         <span class="raccourci__titre">{{ t.catalogue }}</span>
         <span class="raccourci__resume">{{ t.catalogueResume(articles.length, familles) }}</span>
       </RouterLink>
-      <RouterLink to="/camions" class="raccourci">
+      <RouterLink v-if="!MVP" to="/camions" class="raccourci">
         <span class="raccourci__titre">{{ t.camions }}</span>
         <span class="raccourci__resume">{{
           t.camionsResume(camions.filter((c) => !c.archiveLe).length)
