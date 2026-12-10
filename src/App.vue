@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import BandeauMesure from '@/composants/BandeauMesure.vue'
 import ModuleRetour from '@/composants/ModuleRetour.vue'
 import { lireConfigRetours } from '@/donnees/retours'
 import { MVP } from '@/mvp'
@@ -80,6 +81,7 @@ const retoursActifs = lireConfigRetours() !== null
     </RouterView>
   </main>
   <ModuleRetour />
+  <BandeauMesure />
 </template>
 
 <style scoped>
