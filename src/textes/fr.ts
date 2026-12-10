@@ -4,7 +4,7 @@
  */
 export const textes = {
   application: {
-    nom: 'Plan de chargement',
+    nom: 'PilPoil',
     societe: 'Négoce de matériaux · dépôt de Nantes',
   },
   /** Accueil · tournées (capture 01, CF 4.1). */
