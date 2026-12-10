@@ -980,6 +980,16 @@ export const textes = {
       `, triée par ${colonne}, ordre ${sens === 'croissant' ? 'croissant' : 'décroissant'}`,
   },
 
+  /** Bandeau d'accord pour la mesure d'audience du MVP (Microsoft Clarity). */
+  mesure: {
+    titre: 'Mesure d’audience',
+    texte:
+      'Avec votre accord, Microsoft Clarity enregistre votre utilisation de l’application (clics, défilement, visite) pour nous aider à l’améliorer. Les champs de saisie sont masqués.',
+    accepter: 'Accepter',
+    refuser: 'Refuser',
+    cookies: 'Cookies',
+  },
+
   /** Module « Signaler » du MVP : retours des testeurs, sur toutes les pages. */
   retour: {
     ouvrir: 'Signaler',
