@@ -32,13 +32,17 @@ import { avancer, flecheVersPas, pasClavier } from '@/domaine/aimantation'
 import {
   changerOrientation,
   deplacer,
+  deplacerLibrement,
   orientationSuivante,
+  type AccepteAvecEcarts,
   type Pose,
+  type Refus,
   poserAuPlusBas,
   remettre,
   retirer,
 } from '@/domaine/ajustement'
 import { diagnostiquerCalage } from '@/domaine/calage'
+import { validerPlan } from '@/domaine/validateur'
 import { decrireEtape, repereArticle } from '@/domaine/contenu-vue'
 import { encombrement } from '@/domaine/encombrement'
 import { mesurerEquilibre, type MesureEquilibre } from '@/domaine/equilibre'
@@ -55,7 +59,7 @@ import {
   regrouperParLigne,
   retireesApres,
 } from '@/domaine/tournee'
-import type { Orientation, Placement, RegleEnfreinte } from '@/domaine/types'
+import type { Camion, Orientation, Placement, RegleEnfreinte } from '@/domaine/types'
 import type { CommandeAvecLignes, PlanAvecPlacements } from '@/donnees/depots'
 import { ErreurDonnees } from '@/donnees/erreurs'
 import { enregistrerAimantation, lireAimantation, lireRaccourcis } from '@/donnees/preferences'
@@ -166,6 +170,25 @@ const lecture = computed(() =>
 const placements = computed(() => lecture.value.placements)
 const unites = computed(() => lecture.value.unites)
 
+/**
+ * MVP, pose libre : articles que l'utilisateur a posés hors des règles. On ne
+ * signale que ceux-là, pas les défauts du calcul automatique (interface épurée).
+ */
+const posesLibres = ref<Set<string>>(new Set())
+
+/** Les règles qu'enfreignent encore les articles posés librement (MVP). */
+const ecartsLibres = computed(() => {
+  const cam = camion.value
+  if (!MVP || !cam || posesLibres.value.size === 0) return []
+  const vus = new Set<string>()
+  return validerPlan(placements.value, unites.value, cam).filter((e) => {
+    const cle = `${e.uniteId}|${e.motif}`
+    if (!posesLibres.value.has(e.uniteId) || vus.has(cle)) return false
+    vus.add(cle)
+    return true
+  })
+})
+
 /** Articles mal calés (RG-19, 5.16), dans l'ordre du plan. */
 // MVP : pas d'alerte « mal calé » pour l'instant (interface épurée, issue #7).
 const malCales = computed(() =>
@@ -196,7 +219,7 @@ const infos = computed(() => {
   const parArticle = new Map(articles.value.map((a) => [a.id, a]))
   const parCommande = new Map(commandes.value.map((c) => [c.commande.id, c.commande]))
   const parUnite = new Map(unites.value.map((u) => [u.id, u]))
-  const signales = new Set(malCales.value)
+  const signales = new Set([...malCales.value, ...ecartsLibres.value.map((e) => e.uniteId)])
   const resultat = new Map<string, InfoArticle>()
   for (const p of placements.value) {
     const unite = parUnite.get(p.uniteId)
@@ -588,6 +611,7 @@ async function agir(action: () => Promise<string>) {
 async function relancer() {
   const c = camion.value
   if (!c) return
+  posesLibres.value = new Set()
   await agir(async () => (await calculerEtEnregistrer(depots, props.id, c)).annonce)
 }
 
@@ -804,23 +828,39 @@ const planAffiche = computed(() => {
     : placements.value
 })
 
+/**
+ * Contrôle d'un déplacement : strict dans l'application complète, libre dans
+ * le MVP (l'article peut enfreindre une règle, qui est alors signalée).
+ */
+function essayerDeplacement(uniteId: string, pose: Pose, cam: Camion): AccepteAvecEcarts | Refus {
+  if (MVP) return deplacerLibrement(placements.value, uniteId, pose, unites.value, cam)
+  const r = deplacer(placements.value, uniteId, pose, unites.value, cam)
+  return r.accepte ? { ...r, enfreintes: [] } : r
+}
+
 /** Ce que dit le bandeau du déplacement en cours : position, puis permise ou refusée. */
 const etatEnCours = computed(() => {
   const c = enCours.value
   const cam = camion.value
   if (!c || !cam) return null
-  const verdict = deplacer(placements.value, c.uniteId, c.pose, unites.value, cam)
+  const verdict = essayerDeplacement(c.uniteId, c.pose, cam)
   const position = tm.enCours.position(
     formaterMillimetres(c.pose.x),
     formaterMillimetres(c.pose.y),
     formaterMillimetres(c.pose.z),
   )
   const premiere = verdict.accepte ? undefined : verdict.enfreintes[0]
+  // MVP : position permise, mais qui enfreint une règle (pose libre).
+  const ecart = verdict.accepte ? verdict.enfreintes[0] : undefined
   return {
     titre: tm.enCours.titre(repere(c.uniteId)),
     permise: verdict.accepte,
     texte: `${position} ${
-      premiere ? tm.enCours.refusee(t.ajustement.refus[premiere.motif].raison) : tm.enCours.permise
+      premiere
+        ? tm.enCours.refusee(t.ajustement.refus[premiere.motif].raison)
+        : ecart
+          ? tm.enCours.permiseHorsRegle(t.ajustement.refus[ecart.motif].raison)
+          : tm.enCours.permise
     }`,
   }
 })
@@ -890,16 +930,22 @@ async function validerEnCours() {
   const c = enCours.value
   const cam = camion.value
   if (!c || !cam) return
-  const r = deplacer(placements.value, c.uniteId, c.pose, unites.value, cam)
+  const r = essayerDeplacement(c.uniteId, c.pose, cam)
   if (!r.accepte) {
     enCours.value = null
     refuser(r.enfreintes, 'deplacement', c.uniteId)
     return
   }
+  // MVP : la pose libre est gardée ; l'article est suivi pour signaler ses écarts.
+  const ecart = r.enfreintes[0]
+  if (ecart) posesLibres.value = new Set([...posesLibres.value, c.uniteId])
   await enregistrerAjustement(
     r.plan,
     tm.historique.deplacement(repere(c.uniteId)),
-    () => tm.fait.deplace(repere(c.uniteId)),
+    () =>
+      ecart
+        ? tm.fait.deplaceHorsRegle(repere(c.uniteId), t.ajustement.refus[ecart.motif].raison)
+        : tm.fait.deplace(repere(c.uniteId)),
     c.uniteId,
   )
   enCours.value = null
@@ -1432,6 +1478,23 @@ function clavierPage(evenement: KeyboardEvent) {
       </div>
       <p v-else class="barre__note">{{ raisonNonAjustable }}</p>
     </section>
+
+    <!-- MVP, pose libre : les règles enfreintes par les articles posés à la main. -->
+    <Bandeau
+      v-if="ecartsLibres.length"
+      ton="alerte"
+      class="bandeau-ecarts"
+      :titre="t.libre.titre(new Set(ecartsLibres.map((e) => e.uniteId)).size)"
+    >
+      <ul class="ecarts">
+        <li v-for="e in ecartsLibres" :key="`${e.uniteId}|${e.motif}`">
+          <span class="donnees">{{ repere(e.uniteId) }} (C{{ citer(e.uniteId)?.code }})</span>
+          {{ citer(e.uniteId)?.nom }} : {{ t.ajustement.refus[e.motif].raison }}
+          <span class="donnees">({{ e.regle }})</span>
+        </li>
+      </ul>
+      {{ t.libre.conseil }}
+    </Bandeau>
 
     <!-- Articles mal calés (RG-19, 5.16). -->
     <Bandeau v-if="malCales.length" ton="alerte" class="bandeau-calage" :titre="texteCalage">
@@ -2210,5 +2273,10 @@ function clavierPage(evenement: KeyboardEvent) {
 .ordre__rang,
 .ordre__repere {
   color: var(--texte-doux);
+}
+
+.ecarts {
+  margin: 0 0 var(--espace-1);
+  padding-left: var(--espace-4);
 }
 </style>

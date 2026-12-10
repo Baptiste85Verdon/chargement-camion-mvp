@@ -151,6 +151,40 @@ export function deplacer(
   return controler(plan, remplacer(plan, apres), uniteId, unites, camion)
 }
 
+/** Une pose libre acceptée : le plan, et les règles qu'elle enfreint quand même. */
+export interface AccepteAvecEcarts extends Accepte {
+  enfreintes: RegleEnfreinte[]
+}
+
+/**
+ * Ce qui reste impossible même en pose libre : sortir de la caisse, traverser
+ * un autre article, ou flotter sans appui. Ce sont des lois physiques, pas des
+ * règles de bon chargement.
+ */
+const MOTIFS_PHYSIQUES = new Set(['horsCaisse', 'chevauchement', 'appuiInsuffisant'])
+
+/**
+ * Pose libre du MVP (tests utilisateurs) : comme `deplacer`, mais un article
+ * peut être posé là où il enfreint une règle de chargement (fragile, accès,
+ * calage…). Le déplacement est accepté et rend ces règles pour les afficher.
+ * Seules les impossibilités physiques restent refusées (RG-09).
+ */
+export function deplacerLibrement(
+  plan: Placement[],
+  uniteId: string,
+  position: Position,
+  unites: Unite[],
+  camion: Camion,
+): AccepteAvecEcarts | Refus {
+  const avant = placementDe(plan, uniteId)
+  const nouveau = remplacer(plan, { ...avant, x: position.x, y: position.y, z: position.z })
+  const enfreintes = nouvellesEnfreintes(plan, nouveau, unites, camion, uniteId)
+  const physiques = enfreintes.filter((e) => MOTIFS_PHYSIQUES.has(e.motif))
+  if (physiques.length > 0) return controler(plan, nouveau, uniteId, unites, camion) as Refus
+  // Un ordre de chargement impossible n'empêche pas la pose : on garde les rangs.
+  return { accepte: true, plan: ordonnerChargement(nouveau, unites) ?? nouveau, enfreintes }
+}
+
 /**
  * Hauteur à laquelle poser une unité déplacée en vue de dessus (5.2, étape 1 ;
  * décision 2 du prototype 2) : le dessus le plus haut des articles situés sous

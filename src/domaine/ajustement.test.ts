@@ -3,6 +3,7 @@ import { chargerJeuEssai } from '../../tests/jeux-essai/charger'
 import {
   changerOrientation,
   deplacer,
+  deplacerLibrement,
   orientationSuivante,
   poserAuPlusBas,
   reglesCitees,
@@ -253,6 +254,38 @@ describe('deplacer : ordre de chargement (RG-07, RG-08)', () => {
     )
     expect(enfreintes).toEqual([{ regle: 'RG-08', motif: 'ordreImpossible', uniteId: 'HAUT' }])
     expect(reglesCitees(enfreintes[0] as RegleEnfreinte)).toEqual(['RG-08'])
+  })
+})
+
+describe('deplacerLibrement : pose libre du MVP (RG-08, RG-09)', () => {
+  const unites = [{ ...colis('FRAGILE'), fragile: true }, colis('P2', { l: 600, w: 600, h: 600 })]
+  const plan = [poser('FRAGILE', 0, 0, 0, 1), poser('P2', 1200, 0, 0, 2)]
+
+  it('RG-08 : accepte un article posé sur un fragile et dit la règle enfreinte', () => {
+    const r = deplacerLibrement(plan, 'P2', { x: 0, y: 0, z: 1000 }, unites, camion)
+    expect(r.accepte).toBe(true)
+    if (!r.accepte) return
+    expect(placementDe(r.plan, 'P2')).toMatchObject({ x: 0, y: 0, z: 1000 })
+    expect(r.enfreintes.map((e) => e.regle)).toContain('RG-04')
+  })
+
+  it('RG-08 : un déplacement permis ne signale rien', () => {
+    const r = deplacerLibrement(plan, 'P2', { x: 3000, y: 900, z: 0 }, unites, camion)
+    expect(r).toMatchObject({ accepte: true, enfreintes: [] })
+  })
+
+  it('RG-09 : refuse toujours un chevauchement ou une sortie de la caisse', () => {
+    expect(deplacerLibrement(plan, 'P2', { x: 600, y: 0, z: 0 }, unites, camion).accepte).toBe(
+      false,
+    )
+    expect(deplacerLibrement(plan, 'P2', { x: 7000, y: 0, z: 0 }, unites, camion).accepte).toBe(
+      false,
+    )
+  })
+
+  it('RG-09 : refuse un article qui flotte, sans rien dessous', () => {
+    const r = deplacerLibrement(plan, 'P2', { x: 3000, y: 0, z: 800 }, unites, camion)
+    expect(r.accepte).toBe(false)
   })
 })
 
