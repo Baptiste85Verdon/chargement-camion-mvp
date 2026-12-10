@@ -24,13 +24,13 @@ async function calculer(reference: string) {
 }
 
 describe('jeu de démonstration du MVP', () => {
-  it('compte 26 commandes, dont 5 en liste d’attente', async () => {
+  it('compte 51 commandes, dont 5 en liste d’attente', async () => {
     const depots = await creerDepots('demo')
     const tournees = await depots.tournees.lister()
     let total = 0
     for (const t of tournees) total += (await depots.commandes.listerParTournee(t.id)).length
     const attente = await depots.attente.lister()
-    expect(total + attente.length).toBe(26)
+    expect(total + attente.length).toBe(51)
     expect(attente).toHaveLength(5)
   })
 
@@ -53,6 +53,12 @@ describe('jeu de démonstration du MVP', () => {
 
   it('T-2026-204 : très chargée et lourde, tout rentre', async () => {
     const r = await calculer('T-2026-204')
+    expect(r.enTrop).toHaveLength(0)
+  })
+
+  it('T-2026-205 : grosse livraison de 25 commandes, tout rentre', async () => {
+    const r = await calculer('T-2026-205')
+    expect(r.commandes).toBe(25)
     expect(r.enTrop).toHaveLength(0)
   })
 })

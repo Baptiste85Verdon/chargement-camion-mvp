@@ -16,9 +16,9 @@ récupèrent par une simple fusion.
 npm run build:mvp   # construction du MVP (fichier .env.mvp) dans dist/
 ```
 
-Données : dépôts en mémoire remplis avec `supabase/seed-mvp.sql` (26 commandes
+Données : dépôts en mémoire remplis avec `supabase/seed-mvp.sql` (51 commandes
 autour de Nantes : tournée bien chargée, débordement, peu chargée, très
-chargée, 5 commandes en liste d'attente). Aucune base à brancher ; chaque
+chargée, grosse livraison de 25 commandes, 5 commandes en liste d'attente). Aucune base à brancher ; chaque
 visiteur repart du même jeu en rechargeant la page.
 
 ---
