@@ -44,6 +44,13 @@ export const routes: RouteRecordRaw[] = [
     component: () => import('@/pages/PagePlan.vue'),
     props: true,
   },
+  // Mode quai (cahier fonctionnel 4.5).
+  {
+    path: '/tournees/:id/quai',
+    name: 'quai',
+    component: () => import('@/pages/PageQuai.vue'),
+    props: true,
+  },
   {
     path: '/tournees/:tourneeId/commandes/nouvelle',
     name: 'nouvelle-commande',

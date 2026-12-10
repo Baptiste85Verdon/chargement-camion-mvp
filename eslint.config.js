@@ -11,8 +11,6 @@ export default tseslint.config(
       'coverage/**',
       'playwright-report/**',
       'test-results/**',
-      // Maquette du mode quai, copiée telle quelle pour l'aperçu du MVP.
-      'public/apercu-quai/**',
       '.pw-local.config.ts',
     ],
   },
