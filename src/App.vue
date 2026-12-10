@@ -15,7 +15,12 @@ import Badge from '@/composants/Badge.vue'
  * d'attente porte le nombre de ses éléments (badge).
  */
 const entrees = [
-  { libelle: textes.navigation.tournees, vers: '/' },
+  ...(MVP
+    ? [
+        { libelle: textes.niveau.navigation, vers: '/' },
+        { libelle: textes.navigation.tournees, vers: '/tournees' },
+      ]
+    : [{ libelle: textes.navigation.tournees, vers: '/' }]),
   { libelle: textes.navigation.catalogue, vers: '/catalogue', horsMvp: true },
   { libelle: textes.navigation.camions, vers: '/camions', horsMvp: true },
   { libelle: textes.navigation.attente, vers: '/attente', badge: true },
@@ -40,7 +45,7 @@ const retoursActifs = lireConfigRetours() !== null
 
 <template>
   <header class="entete">
-    <span class="entete__nom">{{ textes.application.nom }}</span>
+    <RouterLink to="/" class="entete__nom">{{ textes.application.nom }}</RouterLink>
     <nav class="entete__navigation" :aria-label="textes.navigation.nom">
       <ul class="navigation">
         <li v-for="entree in entrees" :key="entree.vers">
@@ -63,7 +68,7 @@ const retoursActifs = lireConfigRetours() !== null
         </li>
       </ul>
     </nav>
-    <span class="entete__societe">{{ textes.application.societe }}</span>
+    <span v-if="!MVP" class="entete__societe">{{ textes.application.societe }}</span>
   </header>
   <main class="contenu" :class="{ 'contenu--retours': retoursActifs }">
     <!--
@@ -91,6 +96,12 @@ const retoursActifs = lireConfigRetours() !== null
 .entete__nom {
   align-self: center;
   font: var(--typo-titre-section);
+  color: var(--encre);
+  text-decoration: none;
+}
+
+.entete__nom:hover {
+  text-decoration: underline;
 }
 
 .entete__navigation {

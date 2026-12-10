@@ -42,6 +42,8 @@ const props = defineProps<{
   silhouettes: boolean
   selection: readonly string[]
   centreGravite?: { x: number; y: number } | null
+  /** MVP : sans filtre de profondeur ni zoom, pour une interface épurée. */
+  epure?: boolean
   enEvidence: number | null
   /** Places proposées par « Choisir une place » (5.3). */
   places?: readonly { uniteId: string; pose: Pose; libelle: string }[]
@@ -167,8 +169,13 @@ const mm = (v: number) => formaterMillimetres(v)
     </template>
 
     <div class="cadre__outils">
-      <FiltreProfondeur v-model="tranche" :max="profondeurMax" :depuis="t.depuis[vue]" />
-      <div class="cadre__zoom" role="group" :aria-label="t.zoomActuel">
+      <FiltreProfondeur
+        v-if="!props.epure"
+        v-model="tranche"
+        :max="profondeurMax"
+        :depuis="t.depuis[vue]"
+      />
+      <div v-if="!props.epure" class="cadre__zoom" role="group" :aria-label="t.zoomActuel">
         <Bouton
           taille="petite"
           icone="moins"

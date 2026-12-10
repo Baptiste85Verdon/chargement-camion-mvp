@@ -979,6 +979,19 @@ export const textes = {
       `, triée par ${colonne}, ordre ${sens === 'croissant' ? 'croissant' : 'décroissant'}`,
   },
 
+  /** Choix du niveau, première page du MVP. */
+  niveau: {
+    titre: 'Quel est votre niveau en chargement ?',
+    intro:
+      'Choisissez, nous vous proposons des livraisons à votre mesure. Vous pourrez changer à tout moment.',
+    legende: 'Votre niveau',
+    livraisons: 'Vos livraisons',
+    ouvrir: 'Ouvrir',
+    ouvrirLong: (titre: string) => `Ouvrir la livraison : ${titre}`,
+    toutes: 'Voir toutes les tournées',
+    navigation: 'Choisir un niveau',
+  },
+
   /** Module « Signaler » du MVP : retours des testeurs, sur toutes les pages. */
   retour: {
     ouvrir: 'Signaler',

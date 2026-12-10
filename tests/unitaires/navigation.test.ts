@@ -29,6 +29,15 @@ describe('sectionDe', () => {
   ])('%s appartient à la section %s', (chemin, section) => {
     expect(sectionDe(chemin)).toBe(section)
   })
+
+  it.each([
+    ['/', '/'],
+    ['/tournees', '/tournees'],
+    [`${T118}/plan`, '/tournees'],
+    ['/attente', '/attente'],
+  ])('MVP : %s appartient à la section %s', (chemin, section) => {
+    expect(sectionDe(chemin, true)).toBe(section)
+  })
 })
 
 async function monterApplication(chemin: string) {

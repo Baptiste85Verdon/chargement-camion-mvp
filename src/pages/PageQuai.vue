@@ -22,6 +22,7 @@ import type { FicheArticle, ModeleCamion, StatutPlacement, Tournee } from '@/dom
 import { type Vue } from '@/domaine/projection'
 import { derniereEtapeChargee, etapeEnCours, progression } from '@/domaine/quai'
 import { lignesReportees, lirePlan } from '@/domaine/tournee'
+import { MVP } from '@/mvp'
 import type { CommandeAvecLignes, PlanAvecPlacements } from '@/donnees/depots'
 import { ErreurDonnees } from '@/donnees/erreurs'
 import { utiliserDepots } from '@/stores/depots'
@@ -265,7 +266,7 @@ async function recommencer() {
           <h1 class="quai__titre">{{ t.titre }}</h1>
           <p class="quai__sous-titre donnees">{{ sousTitre }}</p>
         </div>
-        <p v-if="mesure.etapes.length" class="quai__equilibre">
+        <p v-if="!MVP && mesure.etapes.length" class="quai__equilibre">
           <Icone v-if="mesure.statut !== 'equilibre'" nom="alerte" :taille="24" />
           <Icone v-else nom="coche" :taille="24" />
           {{ t.equilibre }} <strong>{{ tp.equilibre.statuts[mesure.statut] }}</strong>
