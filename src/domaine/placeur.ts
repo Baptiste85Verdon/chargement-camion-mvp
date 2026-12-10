@@ -2,6 +2,7 @@
 // unités une par une, dans un ordre réfléchi, chacune à la meilleure place que
 // le validateur accepte parmi une liste de points candidats. Il ne revient
 // jamais sur une unité déjà placée.
+import { estBienCaleAPlat } from './calage'
 import { ECART_COMPACITE, TOLERANCE_CONTACT } from './constantes'
 import { encombrement } from './encombrement'
 import {
@@ -49,6 +50,12 @@ export interface Essai {
   appuiComplet: boolean
   /** Calage : surface de contact latérale avec les parois et les articles. */
   contact: number
+  /**
+   * Bien calé au sens de RG-19 : un article à plat touche quelque chose côté
+   * fond et d'un côté en largeur (un article debout est déjà contrôlé par le
+   * validateur). Sinon, il serait signalé « mal calé » une fois le plan fini.
+   */
+  bienCale: boolean
   /** Équilibre : écart du centre de gravité à l'axe du camion. */
   ecartAxe: number
 }
@@ -217,6 +224,7 @@ export function creerEssai(
     front: Math.max(contexte.front, boite.x1),
     appuiComplet: estEnAppuiComplet(boite, contexte.boites),
     contact: surfaceDeContact(boite, contexte.boites, camion),
+    bienCale: placement.orientation !== 'aPlat' || estBienCaleAPlat(boite, contexte.boites, camion),
     ecartAxe: Math.abs(cgY - camion.largeur / 2),
   }
 }
@@ -260,13 +268,16 @@ export function classerEssais(essais: Essai[]): Essai[] {
 
 /** `e` passe-t-il avant `retenu`, à compacité proche ? Appui complet, puis calage, puis équilibre. */
 function estMieuxQue(e: Essai, retenu: Essai): boolean {
+  if (e.bienCale !== retenu.bienCale) return e.bienCale
   if (e.appuiComplet !== retenu.appuiComplet) return e.appuiComplet
   if (e.contact !== retenu.contact) return e.contact > retenu.contact
   return e.ecartAxe < retenu.ecartAxe
 }
 
 /**
- * Choisit le meilleur essai (4.3, étape 4) : on garde ceux dont la compacité
+ * Choisit le meilleur essai (4.3, étape 4). MVP : s'il existe des places
+ * bien calées (RG-19), on ne regarde qu'elles ; sans cela, le placeur posait
+ * des articles qu'il signalait ensuite lui-même « mal calés ». Puis on garde ceux dont la compacité
  * est à moins de `ECART_COMPACITE` de la meilleure, puis celui en appui
  * complet, puis le mieux calé, puis le mieux équilibré. À égalité complète,
  * le premier dans l'ordre de parcours.
@@ -276,8 +287,11 @@ function estMieuxQue(e: Essai, retenu: Essai): boolean {
  * viendrait plus tard ne pourrait plus s'y glisser au plancher.
  */
 export function meilleurEssai(essais: Essai[]): Essai {
-  const meilleurFront = Math.min(...essais.map((e) => e.front))
-  return essais
+  // MVP : une place bien calée passe avant la compacité, quand il en existe une.
+  const calees = essais.filter((e) => e.bienCale)
+  const retenus = calees.length > 0 ? calees : essais
+  const meilleurFront = Math.min(...retenus.map((e) => e.front))
+  return retenus
     .filter((e) => e.front - meilleurFront < ECART_COMPACITE)
     .reduce((retenu, e) => (estMieuxQue(e, retenu) ? e : retenu))
 }

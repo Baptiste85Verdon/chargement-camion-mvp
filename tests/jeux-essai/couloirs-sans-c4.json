@@ -168,8 +168,8 @@
       ],
       "orientation": "debout",
       "position": {
-        "x": 5500,
-        "y": 0,
+        "x": 4000,
+        "y": 2220,
         "z": 0
       },
       "rangChargement": 6
@@ -217,7 +217,7 @@
       "orientation": "aPlat",
       "position": {
         "x": 0,
-        "y": 1600,
+        "y": 1400,
         "z": 400
       },
       "rangChargement": 8
@@ -242,7 +242,7 @@
       "position": {
         "x": 0,
         "y": 1600,
-        "z": 800
+        "z": 400
       },
       "rangChargement": 9
     }
@@ -254,12 +254,12 @@
     "equilibre": {
       "partsGaucheDroite": {
         "depart": [
-          56,
-          44
+          55,
+          45
         ],
         "apresC1": [
-          60,
-          40
+          59,
+          41
         ],
         "apresC2": [
           60,

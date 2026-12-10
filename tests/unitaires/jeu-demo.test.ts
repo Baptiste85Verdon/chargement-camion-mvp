@@ -2,7 +2,8 @@
 // montrer le cas pour lequel elle a été composée. Si l'algorithme change,
 // ce test dit quel scénario de la démo ne tient plus.
 import { describe, expect, it } from 'vitest'
-import { calculerPlan, lignesReportees } from '@/domaine/tournee'
+import { diagnostiquerCalage } from '@/domaine/calage'
+import { calculerPlan, lignesReportees, lirePlan } from '@/domaine/tournee'
 import { creerDepots } from '@/donnees'
 
 async function calculer(reference: string) {
@@ -17,9 +18,16 @@ async function calculer(reference: string) {
   const camion = camions.find((c) => c.id === tournee?.modeleCamionId)
   if (!tournee || !camion) throw new Error(`Tournée ou camion introuvable : ${reference}`)
   const commandes = await depots.commandes.listerParTournee(tournee.id)
+  const resultat = calculerPlan(commandes, articles, camion, lignesReportees(attente))
+  const lu = lirePlan(
+    commandes,
+    articles,
+    resultat.placements.map((p, i) => ({ ...p, id: String(i), planId: 'demo' })),
+  )
   return {
     commandes: commandes.length,
-    ...calculerPlan(commandes, articles, camion, lignesReportees(attente)),
+    malCales: diagnostiquerCalage(lu.placements, lu.unites, camion),
+    ...resultat,
   }
 }
 
@@ -60,5 +68,7 @@ describe('jeu de démonstration du MVP', () => {
     const r = await calculer('T-2026-205')
     expect(r.commandes).toBe(25)
     expect(r.enTrop).toHaveLength(0)
+    // Le placeur préfère les places bien calées : plus d'alerte « mal calé ».
+    expect(r.malCales).toEqual([])
   })
 })

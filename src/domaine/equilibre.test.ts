@@ -32,10 +32,12 @@ describe('mesurerEquilibre : jeu d’essai « couloirs sans C4 » (RG-20)', () =
   const jeu = chargerJeuEssai('couloirs-sans-c4')
   const mesure = mesurerEquilibre(jeu.placements, jeu.unites, jeu.camion)
 
-  it('RG-20 : donne 56 / 44 au départ, 60 / 40 après C1 et après C2, « À surveiller »', () => {
+  // MVP : le placeur préfère les places bien calées ; le plan de référence a
+  // changé (tests/jeux-essai/couloirs-sans-c4.json), un peu mieux équilibré.
+  it('RG-20 : donne 55 / 45 au départ, 59 / 41 après C1, 60 / 40 après C2, « À surveiller »', () => {
     expect(mesure.etapes.map((e) => pourcentagesAffiches(e.partGauche))).toEqual([
-      [56, 44],
-      [60, 40],
+      [55, 45],
+      [59, 41],
       [60, 40],
     ])
     expect(mesure.statut).toBe('aSurveiller')
