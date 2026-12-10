@@ -211,13 +211,13 @@ function choisir(niveau: Niveau) {
   min-height: var(--cible-principale);
   padding: 0 var(--espace-4);
   font: var(--typo-bouton-principal);
-  color: var(--surface);
+  color: var(--encre);
   text-decoration: none;
-  background: var(--encre);
+  background: var(--principal);
   border-radius: var(--rayon-controle);
 }
 
 .niveau__ouvrir:hover {
-  background: var(--encre-survol);
+  background: var(--principal-survol);
 }
 </style>

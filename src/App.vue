@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import LogoPilpoil from '@/composants/LogoPilpoil.vue'
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import BandeauMesure from '@/composants/BandeauMesure.vue'
@@ -44,7 +45,9 @@ const retoursActifs = lireConfigRetours() !== null
 
 <template>
   <header class="entete">
-    <RouterLink to="/" class="entete__nom">{{ textes.application.nom }}</RouterLink>
+    <RouterLink to="/" class="entete__nom" :aria-label="textes.application.nom">
+      <LogoPilpoil />
+    </RouterLink>
     <nav class="entete__navigation" :aria-label="textes.navigation.nom">
       <ul class="navigation">
         <li v-for="entree in entrees" :key="entree.vers">
@@ -89,19 +92,15 @@ const retoursActifs = lireConfigRetours() !== null
   align-items: stretch;
   min-height: var(--cible-principale);
   padding: 0 var(--espace-7);
-  background: var(--surface);
-  border-bottom: 1px solid var(--bordure);
+  background: var(--marque);
 }
 
+/* En-tête bleu du logo, comme la landing : logo blanc, liens clairs. */
 .entete__nom {
+  display: flex;
   align-self: center;
-  font: var(--typo-titre-section);
-  color: var(--encre);
-  text-decoration: none;
-}
-
-.entete__nom:hover {
-  text-decoration: underline;
+  padding: var(--espace-2) 0;
+  color: var(--surface);
 }
 
 .entete__navigation {
@@ -128,25 +127,32 @@ const retoursActifs = lireConfigRetours() !== null
   align-items: center;
   padding: var(--espace-3) var(--espace-3);
   font: var(--typo-bouton);
-  color: var(--texte-fort);
+  color: var(--marque-texte);
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
 }
 
 .navigation__lien:hover {
-  color: var(--encre);
-  background: var(--surface-survol);
+  color: var(--surface);
+  background: var(--marque-survol);
 }
 
+/* Lien actif : texte blanc et barre orange en bas, pas seulement une couleur. */
 .navigation__lien--active {
-  color: var(--encre);
-  border-bottom-color: var(--encre);
+  color: var(--surface);
+  border-bottom-color: var(--principal);
+}
+
+.entete__nom:focus-visible,
+.navigation__lien:focus-visible {
+  outline: var(--focus) solid var(--surface);
+  outline-offset: var(--focus);
 }
 
 .entete__societe {
   align-self: center;
   font: var(--typo-legende);
-  color: var(--texte-doux);
+  color: var(--marque-texte);
 }
 
 .contenu {

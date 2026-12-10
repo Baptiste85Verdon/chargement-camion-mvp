@@ -483,7 +483,7 @@ async function recommencer() {
 .quai__barre-remplie {
   display: block;
   height: 100%;
-  background: var(--encre);
+  background: var(--marque);
 }
 
 .quai__vide {

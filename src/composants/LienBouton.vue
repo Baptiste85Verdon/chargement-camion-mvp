@@ -90,18 +90,18 @@ const props = withDefaults(
 
 .lien-bouton--principal {
   font: var(--typo-bouton-principal);
-  color: var(--surface);
-  background: var(--encre);
-  border-color: var(--encre);
+  color: var(--encre);
+  background: var(--principal);
+  border-color: var(--principal);
 }
 
 .lien-bouton--principal:hover {
-  background: var(--encre-survol);
-  border-color: var(--encre-survol);
+  background: var(--principal-survol);
+  border-color: var(--principal-survol);
 }
 
 .lien-bouton--principal:active {
-  background: var(--encre-appui);
-  border-color: var(--encre-appui);
+  background: var(--principal-appui);
+  border-color: var(--principal-appui);
 }
 </style>

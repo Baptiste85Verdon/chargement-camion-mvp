@@ -3,7 +3,7 @@
     "base": {
       "fond-page": {
         "$type": "color",
-        "$value": "#F4F5F7",
+        "$value": "#F6F8FB",
         "$description": "Fond général de la page, derrière les cartes. Aussi fond des touches de clavier (kbd)."
       },
       "surface": {
@@ -13,17 +13,17 @@
       },
       "encre": {
         "$type": "color",
-        "$value": "#1B1F24",
+        "$value": "#0E1626",
         "$description": "Texte principal et titres. Fond des boutons principaux (Passer en mode quai, Tout placer) et du bouton de vue actif. Contour de l'article sélectionné (3 px). Texte posé sur les blocs d'articles. 16,6:1 sur surface."
       },
       "texte-fort": {
         "$type": "color",
-        "$value": "#3B434D",
+        "$value": "#263247",
         "$description": "Texte secondaire appuyé : libellés des repères Fond / Portes, lignes de cote, légende des commandes, badge de statut, pourcentage de zoom, case Étapes en silhouette. 10:1 sur surface."
       },
       "texte-doux": {
         "$type": "color",
-        "$value": "#59616C",
+        "$value": "#4F5B70",
         "$description": "Texte secondaire : fil d'Ariane, sous-titres de vues, légendes, en-têtes de tableau, intitulés du panneau de détail, numéros d'étape, statuts « À faire ». 6,3:1 sur surface, 5,7:1 sur fond-page. Code de commande des articles atténués (5,5:1 sur attenue-fond) et des silhouettes."
       },
       "texte-desactive": {
@@ -33,12 +33,12 @@
       },
       "bordure": {
         "$type": "color",
-        "$value": "#D9DDE3",
+        "$value": "#D5DDEA",
         "$description": "Bordures des cartes, séparation sous l'en-tête et la barre d'outils, bordure du tableau, bouton de commande non pressé, bordure du badge de statut."
       },
       "bordure-controle": {
         "$type": "color",
-        "$value": "#B9C0C9",
+        "$value": "#6B778B",
         "$description": "Contour des boutons secondaires, des boutons de vue et de zoom, des touches kbd. 1,8:1 sur surface : acceptable pour un bouton identifié par son texte, à foncer pour un champ ou une case à cocher (3:1 exigé)."
       },
       "bordure-zone": {
@@ -53,7 +53,7 @@
       },
       "statut-fond": {
         "$type": "color",
-        "$value": "#EEF1F5",
+        "$value": "#EAF0F9",
         "$description": "Fond du badge de statut de la tournée (« En préparation »)."
       },
       "bordure-forte": {
@@ -70,7 +70,7 @@
       },
       "camion-grille": {
         "$type": "color",
-        "$value": "#E6E9ED",
+        "$value": "#E3E9F2",
         "$description": "Quadrillage de 1 m dans la caisse (lignes de 1 px)."
       },
       "camion-contour": {
@@ -87,42 +87,42 @@
     "interaction": {
       "action": {
         "$type": "color",
-        "$value": "#1F4FA8",
+        "$value": "#1C3D75",
         "$description": "Couleur d'interaction : liens, anneau extérieur du focus (double anneau décalé), interrupteur d'aimantation activé, contour de l'article de l'étape en cours (4 px), flèche du pictogramme de vue, curseur d'étape, case à cocher, contour pointillé du camion quand un filtre est actif, cotes de l'article sélectionné, boutons texte. 7,7:1 sur surface."
       },
       "action-fonce": {
         "$type": "color",
-        "$value": "#163A7C",
+        "$value": "#142C55",
         "$description": "Texte sur les fonds info (bandeau de filtre actif, bouton de profondeur pressé). Survol des liens."
       },
       "info-fond": {
         "$type": "color",
-        "$value": "#EAF0FB",
+        "$value": "#EAF0F9",
         "$description": "Fond du bandeau « Filtre de profondeur actif », de la description d'étape, de la ligne sélectionnée dans l'ordre de chargement, des boutons pressés (profondeur, mise en évidence d'une commande)."
       },
       "info-bordure": {
         "$type": "color",
-        "$value": "#B8C8EC",
+        "$value": "#B9C9E6",
         "$description": "Bordure de la description d'étape (« Étape 7 sur 12 : … »)."
       },
       "encre-survol": {
         "$type": "color",
-        "$value": "#343A42",
+        "$value": "#1F2A3D",
         "$description": "fond d'un bouton principal au survol. Texte surface dessus : 11,5:1."
       },
       "encre-appui": {
         "$type": "color",
-        "$value": "#0E1114",
+        "$value": "#070B14",
         "$description": "fond d'un bouton principal pendant l'appui."
       },
       "surface-survol": {
         "$type": "color",
-        "$value": "#F4F5F7",
+        "$value": "#EAF0F9",
         "$description": "fond d'un bouton secondaire, d'un bouton de vue ou d'une ligne de liste au survol."
       },
       "surface-appui": {
         "$type": "color",
-        "$value": "#EEF1F5",
+        "$value": "#D5E0F1",
         "$description": "fond d'un bouton secondaire pendant l'appui."
       }
     },
@@ -232,6 +232,38 @@
         "$type": "color",
         "$value": "#1B1F2473",
         "$description": "Voile derrière une fenêtre de confirmation (encre à 45 %)."
+      }
+    },
+    "marque": {
+      "marque": {
+        "$type": "color",
+        "$value": "#1C3D75",
+        "$description": "Bleu du logo PILPOIL : fond de l'en-tête (DA de la landing)."
+      },
+      "marque-texte": {
+        "$type": "color",
+        "$value": "#C9D6EE",
+        "$description": "Texte secondaire sur le bleu de l'en-tête."
+      },
+      "marque-survol": {
+        "$type": "color",
+        "$value": "#142C55",
+        "$description": "Survol d'un lien de l'en-tête."
+      },
+      "principal": {
+        "$type": "color",
+        "$value": "#EC5F18",
+        "$description": "Orange du logo : fond des boutons principaux et barres (texte encre dessus, 5,6:1)."
+      },
+      "principal-survol": {
+        "$type": "color",
+        "$value": "#FF7A33",
+        "$description": "Survol du bouton principal."
+      },
+      "principal-appui": {
+        "$type": "color",
+        "$value": "#D4520F",
+        "$description": "Appui sur le bouton principal."
       }
     }
   },
@@ -474,7 +506,7 @@
     },
     "rayon-carte": {
       "$type": "dimension",
-      "$value": "8px",
+      "$value": "4px",
       "$description": "Cartes et cadres de vue. Volontairement franc : pas de cartes très arrondies."
     },
     "rayon-pilule": {

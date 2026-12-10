@@ -17,13 +17,13 @@ test.describe('vitrine des composants', () => {
     expect(resultat.violations).toEqual([])
   })
 
-  test('les couleurs viennent des jetons : bouton principal en encre, jamais en bleu', async ({
+  test('les couleurs viennent des jetons : bouton principal orange du logo, texte encre', async ({
     page,
   }) => {
     await ouvrirVitrine(page)
     const principal = page.getByRole('button', { name: 'Passer en mode quai' })
-    await expect(principal).toHaveCSS('background-color', 'rgb(27, 31, 36)')
-    await expect(principal).toHaveCSS('color', 'rgb(255, 255, 255)')
+    await expect(principal).toHaveCSS('background-color', 'rgb(236, 95, 24)')
+    await expect(principal).toHaveCSS('color', 'rgb(14, 22, 38)')
   })
 
   test('le sélecteur de vues se parcourt aux flèches et saute la vue indisponible', async ({
@@ -89,7 +89,7 @@ test.describe('vitrine des composants', () => {
     await expect(page.getByText('Action annulée.')).toBeVisible()
   })
 
-  test('RG-22 : le focus reste piégé dans la fenêtre et l’action de ton neutre est en encre', async ({
+  test('RG-22 : le focus reste piégé dans la fenêtre et l’action de ton neutre est le bouton principal orange', async ({
     page,
   }) => {
     await ouvrirVitrine(page)
@@ -97,7 +97,7 @@ test.describe('vitrine des composants', () => {
 
     const fenetre = page.getByRole('dialog', { name: /^Archiver/ })
     const action = fenetre.getByRole('button', { name: 'Archiver l’article' })
-    await expect(action).toHaveCSS('background-color', 'rgb(27, 31, 36)')
+    await expect(action).toHaveCSS('background-color', 'rgb(236, 95, 24)')
 
     // Annuler → Maj+Tab revient sur l'action, sans sortir de la fenêtre.
     await page.keyboard.press('Shift+Tab')

@@ -2,7 +2,7 @@
 /**
  * Bouton (charte, « Composants » ; design system, « Couleurs »).
  *
- * - principal : fond `encre`, jamais bleu ; une action principale par écran ;
+ * - principal : fond orange du logo (`principal`), texte `encre` ; une action principale par écran ;
  * - secondaire : fond `surface`, contour `bordure-controle` ;
  * - texte : sans fond ni contour, en `action` (« Au fil de la tournée ») ;
  * - danger : fond `erreur`, seulement pour une action qui supprime ou fait
@@ -112,22 +112,22 @@ const props = withDefaults(
   border-color: var(--action);
 }
 
-/* Principal : encre, jamais bleu. */
+/* Principal : orange du logo, texte encre (DA de la landing). */
 .bouton--principal {
   font: var(--typo-bouton-principal);
-  color: var(--surface);
-  background: var(--encre);
-  border-color: var(--encre);
+  color: var(--encre);
+  background: var(--principal);
+  border-color: var(--principal);
 }
 
 .bouton--principal:hover {
-  background: var(--encre-survol);
-  border-color: var(--encre-survol);
+  background: var(--principal-survol);
+  border-color: var(--principal-survol);
 }
 
 .bouton--principal:active {
-  background: var(--encre-appui);
-  border-color: var(--encre-appui);
+  background: var(--principal-appui);
+  border-color: var(--principal-appui);
 }
 
 /* Danger : seulement pour une perte de données (RG-22). */

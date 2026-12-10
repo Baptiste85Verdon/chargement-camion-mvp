@@ -198,14 +198,14 @@ async function envoyer() {
   font: var(--typo-bouton);
   color: var(--surface);
   cursor: pointer;
-  background: var(--encre);
+  background: var(--marque);
   border: 0;
   border-radius: var(--rayon-controle);
   box-shadow: var(--ombre-flottant);
 }
 
 .retour__ouvrir:hover {
-  background: var(--encre-survol);
+  background: var(--marque-survol);
 }
 
 .retour {
