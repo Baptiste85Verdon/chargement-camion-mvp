@@ -167,8 +167,9 @@ const placements = computed(() => lecture.value.placements)
 const unites = computed(() => lecture.value.unites)
 
 /** Articles mal calés (RG-19, 5.16), dans l'ordre du plan. */
+// MVP : pas d'alerte « mal calé » pour l'instant (interface épurée, issue #7).
 const malCales = computed(() =>
-  camion.value ? diagnostiquerCalage(placements.value, unites.value, camion.value) : [],
+  !MVP && camion.value ? diagnostiquerCalage(placements.value, unites.value, camion.value) : [],
 )
 
 /** Équilibre au départ puis après chaque livraison (RG-20, 4.5). */
@@ -221,15 +222,17 @@ const dateAffichee = computed(() =>
 )
 const ariane = computed(() => [
   { libelle: textes.navigation.accueil, vers: '/' },
-  // MVP : la préparation est sautée, le fil d'Ariane passe par la liste des tournées.
-  MVP
-    ? { libelle: textes.navigation.tournees, vers: '/tournees' }
-    : {
-        libelle: tournee.value?.date
-          ? textes.preparation.ariane(dateAffichee.value)
-          : (tournee.value?.reference ?? ''),
-        vers: `/tournees/${props.id}`,
-      },
+  // MVP : la préparation est sautée, le fil d'Ariane revient directement à l'accueil.
+  ...(MVP
+    ? []
+    : [
+        {
+          libelle: tournee.value?.date
+            ? textes.preparation.ariane(dateAffichee.value)
+            : (tournee.value?.reference ?? ''),
+          vers: `/tournees/${props.id}`,
+        },
+      ]),
   { libelle: t.titre },
 ])
 

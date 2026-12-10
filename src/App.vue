@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import BandeauMesure from '@/composants/BandeauMesure.vue'
 import ModuleRetour from '@/composants/ModuleRetour.vue'
 import { lireConfigRetours } from '@/donnees/retours'
 import { MVP } from '@/mvp'
@@ -14,17 +15,15 @@ import Badge from '@/composants/Badge.vue'
  * Entrées de la navigation principale (captures 01, 07, 09). La liste
  * d'attente porte le nombre de ses éléments (badge).
  */
-const entrees = [
-  ...(MVP
-    ? [
-        { libelle: textes.niveau.navigation, vers: '/' },
-        { libelle: textes.navigation.tournees, vers: '/tournees' },
-      ]
-    : [{ libelle: textes.navigation.tournees, vers: '/' }]),
-  { libelle: textes.navigation.catalogue, vers: '/catalogue', horsMvp: true },
-  { libelle: textes.navigation.camions, vers: '/camions', horsMvp: true },
-  { libelle: textes.navigation.attente, vers: '/attente', badge: true },
-].filter((e) => !(MVP && e.horsMvp))
+// MVP : un seul onglet, le choix du niveau ; tournées et liste d'attente restent dans le code.
+const entrees: { libelle: string; vers: string; badge?: boolean }[] = MVP
+  ? [{ libelle: textes.niveau.navigation, vers: '/' }]
+  : [
+      { libelle: textes.navigation.tournees, vers: '/' },
+      { libelle: textes.navigation.catalogue, vers: '/catalogue' },
+      { libelle: textes.navigation.camions, vers: '/camions' },
+      { libelle: textes.navigation.attente, vers: '/attente', badge: true },
+    ]
 
 /**
  * L'onglet de la section reste actif sur ses sous-pages. aria-current vaut
@@ -80,6 +79,7 @@ const retoursActifs = lireConfigRetours() !== null
     </RouterView>
   </main>
   <ModuleRetour />
+  <BandeauMesure />
 </template>
 
 <style scoped>

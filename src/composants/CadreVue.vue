@@ -234,7 +234,7 @@ const mm = (v: number) => formaterMillimetres(v)
       @choisir-place="emit('choisirPlace', $event)"
     />
 
-    <div v-if="caches.length" class="cadre__caches">
+    <div v-if="caches.length && !props.epure" class="cadre__caches">
       <Bandeau ton="alerte" :titre="t.caches(caches.length)">
         <span class="cadre__liste-courte">{{ caches.map((c) => c.libelle).join(' · ') }}</span>
         <template #actions>

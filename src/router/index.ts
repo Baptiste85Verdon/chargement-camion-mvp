@@ -91,11 +91,8 @@ export const routes: RouteRecordRaw[] = [
  * `null` : page hors navigation (vitrine).
  */
 export function sectionDe(chemin: string, mvp = MVP): string | null {
-  // MVP : « / » est le choix du niveau ; les tournées ont leur propre onglet.
-  if (mvp) {
-    if (chemin === '/') return '/'
-    if (chemin === '/tournees' || chemin.startsWith('/tournees/')) return '/tournees'
-  }
+  // MVP : un seul onglet, le choix du niveau, qui reste actif sur les livraisons.
+  if (mvp && chemin === '/attente') return null
   if (chemin === '/' || chemin === '/tournees' || chemin.startsWith('/tournees/')) return '/'
   const section = ['/catalogue', '/camions', '/attente'].find(
     (s) => chemin === s || chemin.startsWith(`${s}/`),

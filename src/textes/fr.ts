@@ -981,15 +981,25 @@ export const textes = {
 
   /** Choix du niveau, première page du MVP. */
   niveau: {
-    titre: 'Quel est votre niveau en chargement ?',
+    titre: 'Testez PilPoil sur une livraison à votre mesure',
     intro:
-      'Choisissez, nous vous proposons des livraisons à votre mesure. Vous pourrez changer à tout moment.',
-    legende: 'Votre niveau',
+      'Indiquez votre expérience du chargement : nous vous proposons des livraisons adaptées. Vous pourrez en changer à tout moment.',
+    legende: 'Votre expérience du chargement',
     livraisons: 'Vos livraisons',
     ouvrir: 'Ouvrir',
     ouvrirLong: (titre: string) => `Ouvrir la livraison : ${titre}`,
     toutes: 'Voir toutes les tournées',
     navigation: 'Choisir un niveau',
+  },
+
+  /** Bandeau d'accord pour la mesure d'audience du MVP (Microsoft Clarity). */
+  mesure: {
+    titre: 'Mesure d’audience',
+    texte:
+      'Avec votre accord, Microsoft Clarity enregistre votre utilisation de l’application (clics, défilement, visite) pour nous aider à l’améliorer. Les champs de saisie sont masqués.',
+    accepter: 'Accepter',
+    refuser: 'Refuser',
+    cookies: 'Cookies',
   },
 
   /** Module « Signaler » du MVP : retours des testeurs, sur toutes les pages. */
