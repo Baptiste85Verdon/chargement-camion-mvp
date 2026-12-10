@@ -298,6 +298,12 @@ export const textes = {
       cgDistance: (metres: string) => `CG à ${metres} m du fond`,
     },
     // Articles mal calés (RG-19, 5.16)
+    // MVP, pose libre : articles posés à la main hors des règles.
+    libre: {
+      titre: (n: number) =>
+        `${n} ${n > 1 ? 'articles posés hors des règles' : 'article posé hors des règles'}`,
+      conseil: 'Le plan est gardé tel quel. Déplacez-les pour respecter les règles.',
+    },
     calage: {
       regle: 'RG-19',
       titre: (n: number, liste: string) =>
@@ -497,6 +503,8 @@ export const textes = {
         position: (fond: string, paroi: string, plancher: string) =>
           `${fond} mm du fond, ${paroi} mm de la paroi gauche, ${plancher} mm du plancher.`,
         permise: 'Position permise : Entrée pour valider, Échap pour annuler.',
+        permiseHorsRegle: (raison: string) =>
+          `Position possible, mais ${raison} : Entrée pour la garder, Échap pour annuler.`,
         refusee: (raison: string) =>
           `Position refusée, ${raison} : continuez avec les flèches, ou Échap pour annuler.`,
         valider: 'Valider la position',
@@ -524,6 +532,8 @@ export const textes = {
       },
       fait: {
         deplace: (repere: string) => `${repere} déplacé. Le plan est enregistré.`,
+        deplaceHorsRegle: (repere: string, raison: string) =>
+          `${repere} déplacé, mais ${raison}. Le plan est enregistré.`,
         oriente: (repere: string, orientation: string) =>
           `${repere} posé ${orientation}. Le plan est enregistré.`,
         retire: (reperes: string, n: number) =>
