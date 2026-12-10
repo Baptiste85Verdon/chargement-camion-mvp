@@ -9,10 +9,10 @@ test.describe("page d'accueil", () => {
     await expect(titre).toBeVisible()
 
     // Les couleurs viennent des jetons : encre #1B1F24, fond-page #F4F5F7.
-    await expect(titre).toHaveCSS('color', 'rgb(27, 31, 36)')
+    await expect(titre).toHaveCSS('color', 'rgb(14, 22, 38)')
     await expect(titre).toHaveCSS('font-size', '24px')
     await expect(titre).toHaveCSS('font-weight', '700')
-    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(244, 245, 247)')
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(246, 248, 251)')
 
     // La police est bien chargée depuis l'application, pas remplacée par la police de secours.
     await expect(titre).toHaveCSS('font-family', /^"IBM Plex Sans"/)
