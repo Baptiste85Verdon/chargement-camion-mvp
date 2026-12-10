@@ -980,6 +980,34 @@ export const textes = {
       `, triée par ${colonne}, ordre ${sens === 'croissant' ? 'croissant' : 'décroissant'}`,
   },
 
+  /** Module « Signaler » du MVP : retours des testeurs, sur toutes les pages. */
+  retour: {
+    ouvrir: 'Signaler',
+    ouvrirLong: 'Signaler un bug ou laisser un commentaire',
+    titre: 'Signaler un bug ou laisser un commentaire',
+    intro:
+      'Votre retour nous aide à améliorer l’application. La page où vous êtes est jointe automatiquement.',
+    type: 'Type de retour',
+    types: { bug: 'Un bug', probleme: 'Un problème', commentaire: 'Un commentaire' },
+    message: 'Votre message',
+    aideMessage: 'Ce que vous faisiez, ce qui s’est passé, ce que vous attendiez.',
+    email: 'Adresse e-mail',
+    aideEmail: 'Facultatif, si vous voulez être recontacté.',
+    envoyer: 'Envoyer',
+    envoi: 'Envoi en cours…',
+    annuler: 'Annuler',
+    fermer: 'Fermer',
+    merci: 'Merci, votre retour est envoyé.',
+    echec: 'Le retour n’a pas pu être envoyé. Vérifiez la connexion puis réessayez.',
+    erreurs: {
+      message: {
+        vide: 'Écrivez votre message.',
+        tropLong: 'Raccourcissez le message à 2 000 caractères.',
+      },
+      email: { format: 'Vérifiez l’adresse, par exemple nom@entreprise.fr.' },
+    },
+  },
+
   /** Page /vitrine : chaque composant de base avec ses états. */
   vitrine: {
     titre: 'Vitrine des composants',

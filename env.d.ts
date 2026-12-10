@@ -6,6 +6,8 @@ interface ImportMetaEnv {
   /** « memoire » : dépôts en mémoire, avec la base d'exemple (tests de bout en bout). */
   readonly VITE_DONNEES?: string
   readonly VITE_MVP?: string
+  readonly VITE_RETOURS_URL?: string
+  readonly VITE_RETOURS_CLE?: string
 }
 
 interface ImportMeta {

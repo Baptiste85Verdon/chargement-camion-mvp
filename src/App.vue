@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
+import ModuleRetour from '@/composants/ModuleRetour.vue'
+import { lireConfigRetours } from '@/donnees/retours'
 import { MVP } from '@/mvp'
 import { sectionDe } from '@/router'
 import { useAttente } from '@/stores/attente'
@@ -32,6 +34,8 @@ const ariaCurrent = (vers: string) =>
 const depots = utiliserDepots()
 const attente = useAttente()
 onMounted(() => attente.actualiser(depots))
+
+const retoursActifs = lireConfigRetours() !== null
 </script>
 
 <template>
@@ -61,7 +65,7 @@ onMounted(() => attente.actualiser(depots))
     </nav>
     <span class="entete__societe">{{ textes.application.societe }}</span>
   </header>
-  <main class="contenu">
+  <main class="contenu" :class="{ 'contenu--retours': retoursActifs }">
     <!--
       La clé recrée la page quand le chemin change : passer de « Nouvel
       article » à la fiche enregistrée repart d'un état propre.
@@ -70,6 +74,7 @@ onMounted(() => attente.actualiser(depots))
       <component :is="Component" :key="route.path" />
     </RouterView>
   </main>
+  <ModuleRetour />
 </template>
 
 <style scoped>
@@ -135,5 +140,10 @@ onMounted(() => attente.actualiser(depots))
 
 .contenu {
   padding: var(--espace-6) var(--espace-7);
+}
+
+/* Place pour le bouton « Signaler » fixé en bas à droite : il ne cache rien en fin de page. */
+.contenu--retours {
+  padding-bottom: calc(var(--cible-principale) + 2 * var(--espace-7));
 }
 </style>
