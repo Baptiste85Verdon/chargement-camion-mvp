@@ -65,7 +65,7 @@ import { ErreurDonnees } from '@/donnees/erreurs'
 import { enregistrerAimantation, lireAimantation, lireRaccourcis } from '@/donnees/preferences'
 import { useAnnonces } from '@/stores/annonces'
 import { useAttente } from '@/stores/attente'
-import { calculerEtEnregistrer } from '@/stores/calcul'
+import { calculerEtEnregistrer, enregistrerPlanDessine } from '@/stores/calcul'
 import { utiliserDepots } from '@/stores/depots'
 import { useHistorique } from '@/stores/historique'
 import { textes } from '@/textes/fr'
@@ -140,7 +140,9 @@ async function charger() {
   // MVP : pas de page de préparation. Chaque tournée de démonstration a déjà
   // son camion ; à la première ouverture, le plan est calculé directement.
   if (MVP && !plan && camion.value && cmds.length) {
-    const { annonce: texte } = await calculerEtEnregistrer(depots, props.id, camion.value)
+    const texte =
+      (await enregistrerPlanDessine(depots, props.id, tr.reference)) ??
+      (await calculerEtEnregistrer(depots, props.id, camion.value)).annonce
     annonces.deposer(texte)
     enregistre.value = await depots.plans.obtenirDernier(props.id)
   }
@@ -612,7 +614,13 @@ async function relancer() {
   const c = camion.value
   if (!c) return
   posesLibres.value = new Set()
-  await agir(async () => (await calculerEtEnregistrer(depots, props.id, c)).annonce)
+  const reference = tournee.value?.reference ?? ''
+  // MVP : une livraison au plan dessiné revient à ce plan.
+  await agir(
+    async () =>
+      (MVP ? await enregistrerPlanDessine(depots, props.id, reference) : null) ??
+      (await calculerEtEnregistrer(depots, props.id, c)).annonce,
+  )
 }
 
 /** « Reporter les articles en trop » : une ligne reportée en partie est scindée. */

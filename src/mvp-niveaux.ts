@@ -42,6 +42,12 @@ export const NIVEAUX: readonly DefinitionNiveau[] = [
         description: 'Ce qui est livré en premier doit sortir en premier.',
       },
       {
+        reference: 'T-2026-207',
+        titre: 'Douze articles bien rangés',
+        description:
+          'Palettes, plaques, bottes et fenêtres de toit : un camion qui se remplit proprement.',
+      },
+      {
         reference: 'T-2026-204',
         titre: 'Une livraison lourde',
         description: 'Parpaings, ciment, plaques : le poids compte.',
