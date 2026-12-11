@@ -5,6 +5,7 @@
 // dont le calcul a besoin (commandes, catalogue, liste d'attente), appelle le
 // domaine, puis enregistre une nouvelle version du plan. Relire juste avant
 // de calculer évite de travailler sur des commandes périmées.
+import { PLANS_DESSINES } from '@/mvp-plans'
 import type { ModeleCamion, PlanChargement } from '@/domaine/modele'
 import { calculerPlan, lignesReportees } from '@/domaine/tournee'
 import type { Depots } from '@/donnees/depots'
@@ -45,4 +46,35 @@ export async function calculerEtEnregistrer(
     .filter(Boolean)
     .join(' ')
   return { plan, annonce }
+}
+
+/**
+ * MVP : enregistre le plan dessiné d'une livraison de démonstration, s'il en a
+ * un (`PLANS_DESSINES`). Rend l'annonce, ou `null` pour calculer comme d'habitude.
+ */
+export async function enregistrerPlanDessine(
+  depots: Depots,
+  tourneeId: string,
+  reference: string,
+): Promise<string | null> {
+  const dessin = PLANS_DESSINES[reference]
+  if (!dessin) return null
+  const commandes = await depots.commandes.listerParTournee(tourneeId)
+  const placements = dessin.map((d) => {
+    const cmd = commandes.find((c) => c.commande.rangLivraison === d.commande)
+    const ligne = cmd?.lignes[d.ligne - 1]
+    if (!ligne) throw new Error(`Plan dessiné : ligne introuvable (${reference}, rang ${d.rang})`)
+    return {
+      ligneCommandeId: ligne.id,
+      numeroUnite: d.unite,
+      x: d.x,
+      y: d.y,
+      z: 0,
+      orientation: 'aPlat' as const,
+      rang: d.rang,
+      statut: 'aFaire' as const,
+    }
+  })
+  const { plan } = await depots.plans.enregistrerVersion(tourneeId, placements)
+  return textes.preparation.planCalcule(plan.version, placements.length)
 }
