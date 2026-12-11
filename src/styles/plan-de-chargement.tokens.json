@@ -252,17 +252,17 @@
       },
       "principal": {
         "$type": "color",
-        "$value": "#EC5F18",
-        "$description": "Orange du logo : fond des boutons principaux et barres (texte encre dessus, 5,6:1)."
+        "$value": "#F59E11",
+        "$description": "Orange du logo : fond des boutons principaux et barres (texte encre dessus, 8,4:1)."
       },
       "principal-survol": {
         "$type": "color",
-        "$value": "#FF7A33",
+        "$value": "#F7B03F",
         "$description": "Survol du bouton principal."
       },
       "principal-appui": {
         "$type": "color",
-        "$value": "#D4520F",
+        "$value": "#DC8C0B",
         "$description": "Appui sur le bouton principal."
       }
     }

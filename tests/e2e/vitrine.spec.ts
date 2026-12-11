@@ -22,7 +22,7 @@ test.describe('vitrine des composants', () => {
   }) => {
     await ouvrirVitrine(page)
     const principal = page.getByRole('button', { name: 'Passer en mode quai' })
-    await expect(principal).toHaveCSS('background-color', 'rgb(236, 95, 24)')
+    await expect(principal).toHaveCSS('background-color', 'rgb(245, 158, 17)')
     await expect(principal).toHaveCSS('color', 'rgb(14, 22, 38)')
   })
 
@@ -97,7 +97,7 @@ test.describe('vitrine des composants', () => {
 
     const fenetre = page.getByRole('dialog', { name: /^Archiver/ })
     const action = fenetre.getByRole('button', { name: 'Archiver l’article' })
-    await expect(action).toHaveCSS('background-color', 'rgb(236, 95, 24)')
+    await expect(action).toHaveCSS('background-color', 'rgb(245, 158, 17)')
 
     // Annuler → Maj+Tab revient sur l'action, sans sortir de la fenêtre.
     await page.keyboard.press('Shift+Tab')
