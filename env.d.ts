@@ -9,6 +9,7 @@ interface ImportMetaEnv {
   readonly VITE_RETOURS_URL?: string
   readonly VITE_RETOURS_CLE?: string
   readonly VITE_CLARITY_ID?: string
+  readonly VITE_LANDING_URL?: string
 }
 
 interface ImportMeta {
