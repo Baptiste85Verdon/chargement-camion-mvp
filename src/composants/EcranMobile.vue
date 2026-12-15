@@ -2,7 +2,7 @@
 /**
  * MVP : écran affiché à la place de l'application sur un téléphone (moins de
  * 768 px de large). Le plan de chargement demande un écran plus grand : on
- * propose la landing, ou de continuer quand même (choix gardé pour l'onglet).
+ * propose la landing, ou de continuer quand même (redemandé à chaque ouverture).
  */
 import { onMounted } from 'vue'
 import LienBouton from '@/composants/LienBouton.vue'

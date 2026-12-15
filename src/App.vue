@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import LogoPilpoil from '@/composants/LogoPilpoil.vue'
 import EcranMobile from '@/composants/EcranMobile.vue'
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import BandeauMesure from '@/composants/BandeauMesure.vue'
 import ModuleRetour from '@/composants/ModuleRetour.vue'
@@ -20,24 +20,13 @@ import Badge from '@/composants/Badge.vue'
 // MVP : un seul onglet, le choix du niveau ; tournées et liste d'attente restent dans le code.
 // MVP : lien vers la landing, et écran d'accueil propre au téléphone (< 768 px).
 const landing = MVP ? (import.meta.env.VITE_LANDING_URL ?? '') : ''
-const CLE_MOBILE = 'pilpoil:mvp:telephone-continue'
+// Pas de mémoire du choix : la question revient à chaque ouverture ou rechargement,
+// et à chaque retour au choix du niveau (voir plus bas).
+const continuerSurTelephone = ref(false)
 const telephone =
   typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches === true
-const continuerSurTelephone = ref(lireContinue())
-function lireContinue(): boolean {
-  try {
-    return sessionStorage.getItem(CLE_MOBILE) === 'oui'
-  } catch {
-    return false
-  }
-}
 function continuer() {
   continuerSurTelephone.value = true
-  try {
-    sessionStorage.setItem(CLE_MOBILE, 'oui')
-  } catch {
-    // stockage indisponible : le choix vaut pour cette page seulement
-  }
 }
 const ecranMobile = computed(() => Boolean(landing) && telephone && !continuerSurTelephone.value)
 
@@ -56,6 +45,15 @@ const entrees: { libelle: string; vers: string; badge?: boolean }[] = MVP
  * le lien mène à la section où l'on se trouve, pas à la page affichée.
  */
 const routeCourante = useRoute()
+// MVP sur téléphone : revenir au choix du niveau repose la question.
+watch(
+  () => routeCourante.path,
+  (chemin, avant) => {
+    if (telephone && chemin === '/' && avant !== undefined && avant !== '/') {
+      continuerSurTelephone.value = false
+    }
+  },
+)
 const section = computed(() => sectionDe(routeCourante.path))
 const ariaCurrent = (vers: string) =>
   routeCourante.path === vers ? 'page' : section.value === vers ? 'true' : undefined
