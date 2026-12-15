@@ -989,6 +989,18 @@ export const textes = {
       `, triée par ${colonne}, ordre ${sens === 'croissant' ? 'croissant' : 'décroissant'}`,
   },
 
+  /** MVP : lien vers la landing et écran pour téléphone. */
+  landing: {
+    lien: 'Découvrir PILPOIL',
+    mobile: {
+      titre: 'PILPOIL s’utilise sur ordinateur ou tablette',
+      texte:
+        'Le plan de chargement demande un écran plus grand qu’un téléphone. Découvrez PILPOIL en attendant, ou ouvrez cette page sur un ordinateur ou une tablette.',
+      aller: 'Découvrir PILPOIL',
+      continuer: 'Continuer quand même',
+    },
+  },
+
   /** Choix du niveau, première page du MVP. */
   niveau: {
     titre: 'Testez PILPOIL sur une livraison à votre mesure',

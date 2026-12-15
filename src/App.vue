@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import LogoPilpoil from '@/composants/LogoPilpoil.vue'
-import { computed, onMounted } from 'vue'
+import EcranMobile from '@/composants/EcranMobile.vue'
+import { computed, onMounted, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 import BandeauMesure from '@/composants/BandeauMesure.vue'
 import ModuleRetour from '@/composants/ModuleRetour.vue'
@@ -17,6 +18,29 @@ import Badge from '@/composants/Badge.vue'
  * d'attente porte le nombre de ses éléments (badge).
  */
 // MVP : un seul onglet, le choix du niveau ; tournées et liste d'attente restent dans le code.
+// MVP : lien vers la landing, et écran d'accueil propre au téléphone (< 768 px).
+const landing = MVP ? (import.meta.env.VITE_LANDING_URL ?? '') : ''
+const CLE_MOBILE = 'pilpoil:mvp:telephone-continue'
+const telephone =
+  typeof window !== 'undefined' && window.matchMedia?.('(max-width: 767px)').matches === true
+const continuerSurTelephone = ref(lireContinue())
+function lireContinue(): boolean {
+  try {
+    return sessionStorage.getItem(CLE_MOBILE) === 'oui'
+  } catch {
+    return false
+  }
+}
+function continuer() {
+  continuerSurTelephone.value = true
+  try {
+    sessionStorage.setItem(CLE_MOBILE, 'oui')
+  } catch {
+    // stockage indisponible : le choix vaut pour cette page seulement
+  }
+}
+const ecranMobile = computed(() => Boolean(landing) && telephone && !continuerSurTelephone.value)
+
 const entrees: { libelle: string; vers: string; badge?: boolean }[] = MVP
   ? [{ libelle: textes.niveau.navigation, vers: '/' }]
   : [
@@ -44,45 +68,54 @@ const retoursActifs = lireConfigRetours() !== null
 </script>
 
 <template>
-  <header class="entete">
-    <RouterLink to="/" class="entete__nom" :aria-label="textes.application.nom">
-      <LogoPilpoil />
-    </RouterLink>
-    <nav class="entete__navigation" :aria-label="textes.navigation.nom">
-      <ul class="navigation">
-        <li v-for="entree in entrees" :key="entree.vers">
-          <RouterLink
-            :to="entree.vers"
-            class="navigation__lien"
-            :class="{ 'navigation__lien--active': section === entree.vers }"
-            active-class=""
-            exact-active-class=""
-            :aria-current="ariaCurrent(entree.vers)"
-          >
-            {{ entree.libelle }}
-            <Badge v-if="entree.badge && attente.nombre">
-              <span aria-hidden="true">{{ attente.nombre }}</span>
-              <span class="visuellement-cache">{{
-                textes.navigation.attenteNombre(attente.nombre)
-              }}</span>
-            </Badge>
-          </RouterLink>
-        </li>
-      </ul>
-    </nav>
-    <span v-if="!MVP" class="entete__societe">{{ textes.application.societe }}</span>
-  </header>
-  <main class="contenu" :class="{ 'contenu--retours': retoursActifs }">
-    <!--
+  <template v-if="ecranMobile">
+    <EcranMobile :landing="landing" @continuer="continuer" />
+    <BandeauMesure />
+  </template>
+  <template v-else>
+    <header class="entete">
+      <RouterLink to="/" class="entete__nom" :aria-label="textes.application.nom">
+        <LogoPilpoil />
+      </RouterLink>
+      <nav class="entete__navigation" :aria-label="textes.navigation.nom">
+        <ul class="navigation">
+          <li v-for="entree in entrees" :key="entree.vers">
+            <RouterLink
+              :to="entree.vers"
+              class="navigation__lien"
+              :class="{ 'navigation__lien--active': section === entree.vers }"
+              active-class=""
+              exact-active-class=""
+              :aria-current="ariaCurrent(entree.vers)"
+            >
+              {{ entree.libelle }}
+              <Badge v-if="entree.badge && attente.nombre">
+                <span aria-hidden="true">{{ attente.nombre }}</span>
+                <span class="visuellement-cache">{{
+                  textes.navigation.attenteNombre(attente.nombre)
+                }}</span>
+              </Badge>
+            </RouterLink>
+          </li>
+        </ul>
+        <a v-if="landing" :href="landing" class="navigation__lien navigation__lien--landing">
+          {{ textes.landing.lien }}
+        </a>
+      </nav>
+      <span v-if="!MVP" class="entete__societe">{{ textes.application.societe }}</span>
+    </header>
+    <main class="contenu" :class="{ 'contenu--retours': retoursActifs }">
+      <!--
       La clé recrée la page quand le chemin change : passer de « Nouvel
       article » à la fiche enregistrée repart d'un état propre.
     -->
-    <RouterView v-slot="{ Component, route }">
-      <component :is="Component" :key="route.path" />
-    </RouterView>
-  </main>
-  <ModuleRetour />
-  <BandeauMesure />
+      <RouterView v-slot="{ Component, route }">
+        <component :is="Component" :key="route.path" />
+      </RouterView>
+    </main>
+    <ModuleRetour />
+    <BandeauMesure />
+  </template>
 </template>
 
 <style scoped>
@@ -138,6 +171,10 @@ const retoursActifs = lireConfigRetours() !== null
 }
 
 /* Lien actif : texte blanc et barre orange en bas, pas seulement une couleur. */
+.navigation__lien--landing {
+  margin-left: auto;
+}
+
 .navigation__lien--active {
   color: var(--surface);
   border-bottom-color: var(--principal);
