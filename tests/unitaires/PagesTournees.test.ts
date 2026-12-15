@@ -99,8 +99,12 @@ describe('Préparation d’une tournée (capture 02)', () => {
   })
 
   it('RG-22 : changer de camion quand un plan existe demande confirmation', async () => {
-    const { page, depots } = await monterPage(`/tournees/${T118}`)
+    const { page, depots, routeur } = await monterPage(`/tournees/${T118}`)
     await bouton(page, p.lancer).trigger('click')
+    // Le calcul ouvre le plan : on attend qu'il soit ouvert, puis on revient à la
+    // préparation (sans cette attente, la navigation arrive parfois en plein test).
+    await vi.waitFor(() => expect(routeur.currentRoute.value.path).toBe(`/tournees/${T118}/plan`))
+    await routeur.push(`/tournees/${T118}`)
     await flushPromises()
     const autre = (await depots.camions.lister()).find((c) => c.nom === 'Porteur 8,5 m')
 
