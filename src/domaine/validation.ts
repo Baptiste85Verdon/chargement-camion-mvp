@@ -576,6 +576,7 @@ export function validerSignalement(saisie: SaisieSignalement, prevu: Unite): Res
 /** Actions du plan dont le raccourci se modifie (cahier technique 5.6, capture 04g). */
 export const ACTIONS_RACCOURCIS = [
   'changerOrientation',
+  'pivoter',
   'retirer',
   'aimantation',
   'modeAffichage',
@@ -597,6 +598,7 @@ export type Raccourcis = Record<ActionRaccourci, string | null>
 /** Les touches proposées au premier usage, et par « Rétablir les raccourcis par défaut ». */
 export const RACCOURCIS_PAR_DEFAUT: Readonly<Raccourcis> = {
   changerOrientation: 'r',
+  pivoter: 't',
   retirer: 'Delete',
   aimantation: 'a',
   modeAffichage: 'e',

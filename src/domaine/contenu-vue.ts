@@ -219,6 +219,8 @@ export interface DescriptionEtape {
   paroi: 'gauche' | 'droite' | null
   /** Articles sur lesquels il repose ; vide : posé au plancher. */
   poseSur: string[]
+  /** Tourné d'un quart de tour à plat (RG-04) : en travers, ou face au fond s'il est debout. */
+  pivote: boolean
 }
 
 /**
@@ -246,5 +248,11 @@ export function decrireEtape(
           )
           .sort((a, b) => a.rang - b.rang)
           .map((autre) => autre.uniteId)
-  return { orientation: p.orientation, distanceFond: boite.x0, paroi, poseSur }
+  return {
+    orientation: p.orientation,
+    distanceFond: boite.x0,
+    paroi,
+    poseSur,
+    pivote: p.pivote === true,
+  }
 }

@@ -80,6 +80,24 @@ describe('diagnostiquerCalage : articles debout (RG-19)', () => {
     const plan = [deboutEn('F1', 1000), deboutEn('F2', 1180)]
     expect(diagnostiquerCalage(plan, unites, camion)).toEqual(['F1', 'F2'])
   })
+  it('RG-19 : une fenêtre debout tournée face au fond est calée contre la paroi du fond', () => {
+    const plan = [{ ...deboutEn('F1', 900), pivote: true }]
+    expect(diagnostiquerCalage(plan, unites, camion)).toEqual([])
+  })
+
+  it('RG-19 : une fenêtre debout tournée, loin du fond, sans appui devant ni derrière est signalée', () => {
+    const plan = [{ ...deboutEn('F1', 0), x: 2000, pivote: true }]
+    expect(diagnostiquerCalage(plan, unites, camion)).toEqual(['F1'])
+  })
+
+  it('RG-19 : une fenêtre tournée s’appuie sur un article posé contre sa grande face', () => {
+    const palette: Unite = { ...carton('P'), dims: { l: 1200, w: 1500, h: 1400 } }
+    const plan = [
+      { uniteId: 'P', x: 0, y: 900, z: 0, orientation: 'aPlat' as const, rang: 1 },
+      { ...deboutEn('F1', 900), x: 1200, pivote: true },
+    ]
+    expect(diagnostiquerCalage(plan, [...unites, palette], camion)).toEqual([])
+  })
 })
 
 describe("diagnostiquerCalage : jeux d'essai de référence", () => {

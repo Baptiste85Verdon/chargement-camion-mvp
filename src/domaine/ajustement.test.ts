@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { chargerJeuEssai } from '../../tests/jeux-essai/charger'
 import {
   changerOrientation,
+  pivoter,
   deplacer,
   deplacerLibrement,
   orientationSuivante,
@@ -352,6 +353,29 @@ describe('changerOrientation (RG-04)', () => {
     expect(enfreintesDe(changerOrientation(plan, 'P1', [colis('P1')], camion))).toEqual([
       { regle: 'RG-04', motif: 'orientationUnique', uniteId: 'P1' },
     ])
+  })
+})
+
+describe('pivoter : quart de tour à plat (RG-04)', () => {
+  const palette = colis('PA', { l: 1200, w: 800, h: 1000 })
+
+  it('RG-04 : tourne un article d’un quart de tour et garde sa position', () => {
+    const plan = [poser('PA', 0, 0, 0, 1)]
+    const nouveau = planDe(pivoter(plan, 'PA', [palette], camion))
+    expect(nouveau).toEqual([{ ...poser('PA', 0, 0, 0, 1), pivote: true }])
+  })
+
+  it('RG-04 : un second quart de tour le remet dans le sens du camion', () => {
+    const plan = [{ ...poser('PA', 0, 0, 0, 1), pivote: true }]
+    expect(planDe(pivoter(plan, 'PA', [palette], camion))[0]?.pivote).toBe(false)
+  })
+
+  it('RG-06 : refuse un quart de tour qui ferait sortir l’article de la caisse', () => {
+    // Contre la paroi droite : tourné, il dépasserait de 400 mm.
+    const plan = [poser('PA', 0, 1600, 0, 1)]
+    expect(enfreintesDe(pivoter(plan, 'PA', [palette], camion)).map((e) => e.motif)).toContain(
+      'horsCaisse',
+    )
   })
 })
 

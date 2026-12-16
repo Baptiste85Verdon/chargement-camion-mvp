@@ -150,6 +150,8 @@ export interface PlacementEnregistre {
   y: number
   z: number
   orientation: Orientation
+  /** Quart de tour à plat (RG-04) ; absent : dans le sens du camion. */
+  pivote?: boolean
   /** Rang de chargement. */
   rang: number
   statut: StatutPlacement

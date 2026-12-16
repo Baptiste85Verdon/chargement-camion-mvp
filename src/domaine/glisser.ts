@@ -39,9 +39,13 @@ export function positionGlissee(depart: Position, vue: Vue, dx: number, dy: numb
 }
 
 /** Dimensions de l'article dans son orientation, sur x, y et z. */
-function encombrement(uniteId: string, orientation: Pose['orientation'], unites: Unite[]) {
+function encombrement(
+  uniteId: string,
+  pose: Pick<Pose, 'orientation' | 'pivote'>,
+  unites: Unite[],
+) {
   const b = boiteDe(
-    { uniteId, x: 0, y: 0, z: 0, orientation, rang: 0 },
+    { uniteId, x: 0, y: 0, z: 0, orientation: pose.orientation, pivote: pose.pivote, rang: 0 },
     trouverUnite(uniteId, unites),
   )
   return { x: b.x1, y: b.y1, z: b.z1 }
@@ -77,9 +81,10 @@ export function poserSousLePointeur(
   orientation: Pose['orientation'],
   seuil: number,
   unites: Unite[],
+  pivote = false,
 ): number {
   const emprise = boiteDe(
-    { uniteId, ...position, z: 0, orientation, rang: 0 },
+    { uniteId, ...position, z: 0, orientation, pivote, rang: 0 },
     trouverUnite(uniteId, unites),
   )
   let z = 0
@@ -111,13 +116,13 @@ export function poseGlissee(
   camion: Camion,
 ): Pose {
   const { horizontal, vertical } = axesVue(vue)
-  const dims = encombrement(uniteId, depart.orientation, unites)
+  const dims = encombrement(uniteId, depart, unites)
   let position = garderDansLaCaisse(positionGlissee(depart, vue, dx, dy), dims, camion)
   if (aimantation.active) {
     position = aimanter(
       plan,
       uniteId,
-      { ...position, orientation: depart.orientation },
+      { ...position, orientation: depart.orientation, pivote: depart.pivote },
       [horizontal.axe, vertical.axe],
       aimantation.seuil,
       unites,
@@ -127,7 +132,7 @@ export function poseGlissee(
   if (vue === 'dessus') {
     position = {
       ...position,
-      z: poserAuPlusBas(plan, uniteId, position, depart.orientation, unites),
+      z: poserAuPlusBas(plan, uniteId, position, depart.orientation, unites, depart.pivote),
     }
   } else {
     // Vues de côté : l'article retombe sur ce qui est sous lui (MVP).
@@ -140,8 +145,13 @@ export function poseGlissee(
         depart.orientation,
         Math.max(aimantation.seuil, dims.z / 2),
         unites,
+        depart.pivote,
       ),
     }
   }
-  return { ...position, orientation: depart.orientation }
+  return {
+    ...position,
+    orientation: depart.orientation,
+    ...(depart.pivote ? { pivote: true } : {}),
+  }
 }

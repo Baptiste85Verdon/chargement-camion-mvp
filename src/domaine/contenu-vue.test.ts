@@ -161,6 +161,7 @@ describe('decrireEtape (5.9, description en texte)', () => {
       distanceFond: 2400,
       paroi: 'gauche',
       poseSur: ['A06'],
+      pivote: false,
     })
   })
 
@@ -170,11 +171,19 @@ describe('decrireEtape (5.9, description en texte)', () => {
       distanceFond: 3700,
       paroi: null,
       poseSur: [],
+      pivote: false,
     })
   })
 
   it('un article contre la paroi droite', () => {
     expect(etape('A08').paroi).toBe('droite')
+  })
+
+  it('RG-04 : dit qu’un article est tourné d’un quart de tour', () => {
+    const p = plan.find((x) => x.uniteId === 'A10')
+    if (!p) throw new Error('A10')
+    expect(etape('A10').pivote).toBe(false)
+    expect(decrireEtape({ ...p, pivote: true }, plan, unites, camion).pivote).toBe(true)
   })
 })
 

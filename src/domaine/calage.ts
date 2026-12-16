@@ -13,12 +13,14 @@ import type { Camion, Orientation, Placement, Unite } from './types'
 export interface Occupation {
   unite: Unite
   orientation: Orientation
+  /** Quart de tour à plat : les grandes faces d'un article debout regardent le fond et les portes. */
+  pivote?: boolean
   boite: Boite
 }
 
 export function occupationDe(p: Placement, unites: Unite[]): Occupation {
   const unite = trouverUnite(p.uniteId, unites)
-  return { unite, orientation: p.orientation, boite: boiteDe(p, unite) }
+  return { unite, orientation: p.orientation, pivote: p.pivote, boite: boiteDe(p, unite) }
 }
 
 /** « Debout » et « contre une paroi » sont deux poses debout (voir `encombrement`). */
@@ -26,12 +28,29 @@ export function estDebout(o: Occupation): boolean {
   return o.orientation !== 'aPlat'
 }
 
-/** Les deux côtés en largeur : la grande face d'un article debout est tournée vers eux. */
-type Cote = 'gauche' | 'droite'
+/**
+ * Les côtés d'un article. Un article debout a ses grandes faces tournées vers
+ * les parois (gauche, droite) ; tourné d'un quart de tour, vers le fond et les
+ * portes. Les portes ne comptent pas comme une paroi : elles s'ouvrent.
+ */
+type Cote = 'gauche' | 'droite' | 'fond' | 'portes'
 const COTES: Cote[] = ['gauche', 'droite']
+const COTES_TOURNE: Cote[] = ['fond', 'portes']
+
+/** Les côtés des grandes faces d'un article debout. */
+const grandesFaces = (o: Occupation): Cote[] => (o.pivote ? COTES_TOURNE : COTES)
 
 function toucheLaParoi(b: Boite, cote: Cote, camion: Camion): boolean {
-  return cote === 'gauche' ? b.y0 <= TOLERANCE_CONTACT : camion.largeur - b.y1 <= TOLERANCE_CONTACT
+  switch (cote) {
+    case 'gauche':
+      return b.y0 <= TOLERANCE_CONTACT
+    case 'droite':
+      return camion.largeur - b.y1 <= TOLERANCE_CONTACT
+    case 'fond':
+      return b.x0 <= TOLERANCE_CONTACT
+    case 'portes':
+      return false
+  }
 }
 
 /**
@@ -39,9 +58,16 @@ function toucheLaParoi(b: Boite, cote: Cote, camion: Camion): boolean {
  * n'est pas de ce côté à `TOLERANCE_CONTACT` près.
  */
 function surfaceContreLaFace(b: Boite, cote: Cote, autre: Boite): number {
-  const ecart = cote === 'gauche' ? b.y0 - autre.y1 : autre.y0 - b.y1
+  const ecart = {
+    gauche: b.y0 - autre.y1,
+    droite: autre.y0 - b.y1,
+    fond: b.x0 - autre.x1,
+    portes: autre.x0 - b.x1,
+  }[cote]
   if (ecart < 0 || ecart > TOLERANCE_CONTACT) return 0
-  return surfaceCommuneXZ(b, autre)
+  return cote === 'fond' || cote === 'portes'
+    ? surfaceCommuneYZ(b, autre)
+    : surfaceCommuneXZ(b, autre)
 }
 
 /**
@@ -51,14 +77,14 @@ function surfaceContreLaFace(b: Boite, cote: Cote, autre: Boite): number {
 function faceAppuyee(o: Occupation, cote: Cote, appuis: Occupation[], camion: Camion): boolean {
   if (toucheLaParoi(o.boite, cote, camion)) return true
   const b = o.boite
-  const face = (b.x1 - b.x0) * (b.z1 - b.z0)
+  const face = (cote === 'fond' || cote === 'portes' ? b.y1 - b.y0 : b.x1 - b.x0) * (b.z1 - b.z0)
   const couverte = appuis.reduce((s, a) => s + surfaceContreLaFace(b, cote, a.boite), 0)
   return couverte >= SEUIL_CALAGE * face
 }
 
 /** Deux articles debout se touchent par une grande face : ils sont du même groupe. */
 function seTouchentEnLargeur(a: Occupation, b: Occupation): boolean {
-  return COTES.some((cote) => surfaceContreLaFace(a.boite, cote, b.boite) > 0)
+  return grandesFaces(a).some((cote) => surfaceContreLaFace(a.boite, cote, b.boite) > 0)
 }
 
 /**
@@ -86,12 +112,12 @@ function groupeDe(cible: Occupation, toutes: Occupation[]): Occupation[] {
  */
 export function estDeboutCale(cible: Occupation, toutes: Occupation[], camion: Camion): boolean {
   const autres = toutes.filter((o) => o !== cible)
-  const appuyee = COTES.some((cote) => faceAppuyee(cible, cote, autres, camion))
+  const appuyee = grandesFaces(cible).some((cote) => faceAppuyee(cible, cote, autres, camion))
   if (!appuyee) return false
 
   const nonDebout = toutes.filter((o) => !estDebout(o))
   return groupeDe(cible, toutes).some((membre) =>
-    COTES.some((cote) => faceAppuyee(membre, cote, nonDebout, camion)),
+    grandesFaces(membre).some((cote) => faceAppuyee(membre, cote, nonDebout, camion)),
   )
 }
 

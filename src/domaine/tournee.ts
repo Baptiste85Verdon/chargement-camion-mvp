@@ -139,6 +139,7 @@ export function calculerPlan(
         y: p.y,
         z: p.z,
         orientation: p.orientation,
+        ...(p.pivote ? { pivote: true } : {}),
         rang: p.rang,
         statut: 'aFaire',
       }
@@ -174,6 +175,7 @@ export function lirePlan(
       y: p.y,
       z: p.z,
       orientation: p.orientation,
+      ...(p.pivote ? { pivote: true } : {}),
       rang: p.rang,
     }))
     .filter((p) => ids.has(p.uniteId))
@@ -229,6 +231,7 @@ export function dispositionAjustee(
       y: p.y,
       z: p.z,
       orientation: p.orientation,
+      ...(p.pivote ? { pivote: true } : {}),
       rang: p.rang,
     }
     return deja ? { id: deja.id, ...place, statut: deja.statut } : { ...place, statut: 'aFaire' }

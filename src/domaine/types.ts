@@ -44,6 +44,12 @@ export interface Placement {
   y: number
   z: number
   orientation: Orientation
+  /**
+   * Quart de tour à plat (autour de la verticale) : la longueur de l'article
+   * passe en travers de la caisse (RG-04). Absent ou `false` : dans le sens
+   * du camion, comme le calcul le pose.
+   */
+  pivote?: boolean
   rang: number
 }
 

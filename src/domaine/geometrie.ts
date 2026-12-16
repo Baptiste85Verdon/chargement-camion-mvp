@@ -21,7 +21,7 @@ export function trouverUnite(uniteId: string, unites: Unite[]): Unite {
 }
 
 export function boiteDe(p: Placement, unite: Unite): Boite {
-  const { l, w, h } = encombrement(unite.dims, p.orientation)
+  const { l, w, h } = encombrement(unite.dims, p.orientation, p.pivote)
   return { x0: p.x, x1: p.x + l, y0: p.y, y1: p.y + w, z0: p.z, z1: p.z + h }
 }
 
