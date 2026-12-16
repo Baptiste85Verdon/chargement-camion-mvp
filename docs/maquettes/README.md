@@ -74,7 +74,7 @@ Relevés en relisant les captures. On ne retouche pas la maquette : on corrige d
 - **04h, ordre de chargement** (préparation du prototype 2) : l'article retiré (A12) y reste, grisé, à l'étape 12. Un article à placer n'a pas de position, donc pas de rang (cahier technique 5.7 et 4.8) : il sort de l'ordre de chargement et n'apparaît que dans la zone « Articles à placer ».
 - **04g et 04i, panneau des raccourcis** (préparation du prototype 2) : il ne contient pas « Annuler le dernier déplacement ». Ce raccourci, Ctrl + Z, y figure avec la mention « Fixe », comme les flèches (cahier technique 5.6 et 5.18).
 - **04g et 04i, « Désélectionner »** (décision du 19 novembre 2026) : la ligne a un bouton « Modifier ». « Désélectionner » est un raccourci fixe sur Échap, affiché « Fixe » sans bouton, comme les flèches et Ctrl + Z ; Échap ne peut être attribuée à aucun autre raccourci (cahier technique 5.6, RG-21).
-- **04f et 04h, bouton « Tourner de 90° »** (décision du 19 novembre 2026) : le quart de tour à plat n'existe pas en V1. Le bouton s'appelle « Changer d'orientation » et passe à l'orientation autorisée suivante (cahier technique 5.5).
+- **04f et 04h, bouton « Tourner de 90° »** (décision du 19 novembre 2026, mise à jour le 16 décembre 2026) : deux boutons au lieu d'un. « Changer d'orientation » (R) passe à l'orientation autorisée suivante ; « Pivoter d'un quart de tour » (T) fait le quart de tour à plat de la maquette (cahier technique 5.5).
 - **04h, places proposées** (décision du 19 novembre 2026) : le bandeau annonce « 60 positions permises » et les vues en marquent autant. Au plus les 5 meilleures places sont proposées, classées par le score du placeur (cahier technique 5.3).
 
 ## Écarts validés avec la maquette
