@@ -348,7 +348,8 @@ export function creerDepotsEnMemoire(initial: ContenuInitial = {}): Depots {
         if (plan.version !== derniere) throw new ErreurDonnees('contrainte')
 
         // La disposition finale : un placement gardé reste la même unité,
-        // avec son statut ; seuls sa position, son orientation et son rang changent.
+        // avec son statut ; seuls sa position, son orientation (quart de tour
+        // compris) et son rang changent.
         const finale: PlacementEnregistre[] = disposition.map((p) => {
           if (p.id === undefined) {
             const ligne = lignes.get(p.ligneCommandeId)
@@ -358,7 +359,17 @@ export function creerDepotsEnMemoire(initial: ContenuInitial = {}): Depots {
           }
           const avant = placements.get(p.id)
           if (avant?.planId !== planId) throw new ErreurDonnees('introuvable')
-          return { ...avant, x: p.x, y: p.y, z: p.z, orientation: p.orientation, rang: p.rang }
+          const sansPivote = { ...avant }
+          delete sansPivote.pivote
+          return {
+            ...sansPivote,
+            x: p.x,
+            y: p.y,
+            z: p.z,
+            orientation: p.orientation,
+            ...(p.pivote ? { pivote: true } : {}),
+            rang: p.rang,
+          }
         })
         const unique = (cles: string[]) => new Set(cles).size === cles.length
         if (

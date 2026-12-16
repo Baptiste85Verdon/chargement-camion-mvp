@@ -371,6 +371,7 @@ export interface LignePlacement {
   y: number
   z: number
   orientation: string
+  pivote: boolean
   rang: number
   statut: string
 }
@@ -385,6 +386,7 @@ export function placementDepuisLigne(ligne: LignePlacement): PlacementEnregistre
     y: ligne.y,
     z: ligne.z,
     orientation: orientation.versDomaine(ligne.orientation),
+    ...(ligne.pivote ? { pivote: true } : {}),
     rang: ligne.rang,
     statut: statutPlacement.versDomaine(ligne.statut),
   }
@@ -403,6 +405,7 @@ function colonnesPlacement(placement: PlacementAEnregistrer) {
     y: placement.y,
     z: placement.z,
     orientation: orientation.versBase(placement.orientation),
+    pivote: placement.pivote === true,
     rang: placement.rang,
     statut: statutPlacement.versBase(placement.statut),
   }

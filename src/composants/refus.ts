@@ -25,7 +25,7 @@ export interface ArticleCite {
 }
 
 /** Le changement refusé : il donne le titre et la fin du message. */
-export type GenreAjustement = 'deplacement' | 'orientation' | 'remise' | 'retrait'
+export type GenreAjustement = 'deplacement' | 'orientation' | 'quartDeTour' | 'remise' | 'retrait'
 
 export interface MessageRefus {
   titre: string
@@ -57,6 +57,7 @@ export function messageRefus(
   const titres: Record<GenreAjustement, (raison: string) => string> = {
     deplacement: t.titreDeplacement,
     orientation: t.titreOrientation,
+    quartDeTour: t.titreQuartDeTour,
     remise: t.titreRemise,
     retrait: t.titreRetrait,
   }

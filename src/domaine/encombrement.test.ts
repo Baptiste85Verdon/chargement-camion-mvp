@@ -16,4 +16,13 @@ describe('encombrement', () => {
     const plaque = { l: 2500, w: 1200, h: 250 }
     expect(encombrement(plaque, 'contreParoi')).toEqual({ l: 2500, w: 250, h: 1200 })
   })
+
+  it('RG-04 : un quart de tour à plat échange la longueur et la largeur au sol', () => {
+    expect(encombrement(fenetre, 'aPlat', true)).toEqual({ l: 1350, w: 1500, h: 180 })
+  })
+
+  it('RG-04 : une fenêtre debout tournée d’un quart de tour fait face au fond', () => {
+    // Debout : 1 500 de long, 180 d'épaisseur ; tournée, l'épaisseur passe selon x.
+    expect(encombrement(fenetre, 'debout', true)).toEqual({ l: 180, w: 1500, h: 1350 })
+  })
 })

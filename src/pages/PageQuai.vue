@@ -160,6 +160,7 @@ const courant = computed(() => {
   const commande = commandes.value.find((c) => c.commande.id === unite.commandeId)?.commande
   const consigne = [
     textes.orientations[d.orientation],
+    d.pivote ? tp.description.pivote[d.orientation] : '',
     tp.description.distance(formaterMillimetres(d.distanceFond)),
     d.paroi ? tp.description.paroi[d.paroi] : '',
     sur ? tp.description.poseSur(sur) : tp.description.plancher,

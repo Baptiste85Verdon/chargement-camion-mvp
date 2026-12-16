@@ -28,6 +28,8 @@ export interface Position {
 /** Une position et une orientation : de quoi poser une unité. */
 export interface Pose extends Position {
   orientation: Orientation
+  /** Quart de tour à plat (voir `Placement.pivote`). */
+  pivote?: boolean
 }
 
 /** Le changement est accepté : voici le plan, dans l'ordre de chargement. */
@@ -197,9 +199,10 @@ export function poserAuPlusBas(
   position: { x: number; y: number },
   orientation: Orientation,
   unites: Unite[],
+  pivote = false,
 ): number {
   const emprise = boiteDe(
-    { uniteId, ...position, z: 0, orientation, rang: SANS_RANG },
+    { uniteId, ...position, z: 0, orientation, pivote, rang: SANS_RANG },
     trouverUnite(uniteId, unites),
   )
   let z = 0
@@ -226,6 +229,27 @@ export function orientationSuivante(unite: Unite, actuelle: Orientation): Orient
     if (unite.orientations.includes(candidate)) return candidate
   }
   return null
+}
+
+/**
+ * Tourne une unité d'un quart de tour à plat, à la même position (bouton
+ * « Pivoter d'un quart de tour » et touche T). Un second quart de tour la
+ * remet dans le sens du camion. Contrôlé comme un déplacement.
+ */
+export function pivoter(
+  plan: Placement[],
+  uniteId: string,
+  unites: Unite[],
+  camion: Camion,
+): ResultatAjustement {
+  const avant = placementDe(plan, uniteId)
+  return controler(
+    plan,
+    remplacer(plan, { ...avant, pivote: !avant.pivote }),
+    uniteId,
+    unites,
+    camion,
+  )
 }
 
 /**

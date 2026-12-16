@@ -31,6 +31,7 @@ import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { avancer, flecheVersPas, pasClavier } from '@/domaine/aimantation'
 import {
   changerOrientation,
+  pivoter,
   deplacer,
   deplacerLibrement,
   orientationSuivante,
@@ -327,6 +328,7 @@ const etapeCourante = computed(() => {
   const sur = d.poseSur.map((id) => infos.value.get(id)?.repere ?? id).join(', ')
   const morceaux = [
     minuscule(textes.orientations[d.orientation]),
+    d.pivote ? t.description.pivote[d.orientation] : '',
     t.description.distance(formaterMillimetres(d.distanceFond)),
     d.paroi ? t.description.paroi[d.paroi] : '',
     sur ? t.description.poseSur(sur) : t.description.plancher,
@@ -431,7 +433,7 @@ const lignes = computed(() =>
     const info = infos.value.get(p.uniteId)
     const unite = unites.value.find((u) => u.id === p.uniteId)
     if (!info || !unite) return []
-    return [{ p, info, unite, dims: encombrement(unite.dims, p.orientation) }]
+    return [{ p, info, unite, dims: encombrement(unite.dims, p.orientation, p.pivote) }]
   }),
 )
 
@@ -894,7 +896,7 @@ function toucheArticle(uniteId: string, evenement: KeyboardEvent, vue: Vue) {
     const depart: Pose =
       enCours.value?.uniteId === uniteId
         ? enCours.value.pose
-        : { x: p.x, y: p.y, z: p.z, orientation: p.orientation }
+        : { x: p.x, y: p.y, z: p.z, orientation: p.orientation, pivote: p.pivote }
     const position = avancer(
       placements.value,
       uniteId,
@@ -913,9 +915,13 @@ function toucheArticle(uniteId: string, evenement: KeyboardEvent, vue: Vue) {
         position,
         depart.orientation,
         unites.value,
+        depart.pivote,
       )
     }
-    enCours.value = { uniteId, pose: { ...position, orientation: depart.orientation } }
+    enCours.value = {
+      uniteId,
+      pose: { ...position, orientation: depart.orientation, pivote: depart.pivote },
+    }
     const etat = etatEnCours.value
     message.value = etat ? `${etat.titre}. ${etat.texte}` : ''
     return
@@ -927,6 +933,9 @@ function toucheArticle(uniteId: string, evenement: KeyboardEvent, vue: Vue) {
   } else if (correspond(raccourcis.changerOrientation, evenement)) {
     evenement.preventDefault()
     void changerOrientationDe(uniteId)
+  } else if (correspond(raccourcis.pivoter, evenement)) {
+    evenement.preventDefault()
+    void pivoterDe(uniteId)
   } else if (correspond(raccourcis.retirer, evenement)) {
     evenement.preventDefault()
     void retirerArticles([uniteId])
@@ -972,7 +981,10 @@ function glisserArticle(uniteId: string, dx: number, dy: number, seuil: number, 
   const p = placements.value.find((x) => x.uniteId === uniteId)
   if (!ajustable.value || !cam || !p || occupe.value) return
   if (origineGlisser?.uniteId !== uniteId) {
-    origineGlisser = { uniteId, pose: { x: p.x, y: p.y, z: p.z, orientation: p.orientation } }
+    origineGlisser = {
+      uniteId,
+      pose: { x: p.x, y: p.y, z: p.z, orientation: p.orientation, pivote: p.pivote },
+    }
     if (selection.value.length !== 1 || selection.value[0] !== uniteId) selection.value = [uniteId]
     placesProposees.value = null
     refus.value = null
@@ -1030,6 +1042,27 @@ async function changerOrientationDe(uniteId: string) {
     r.plan,
     tm.historique.orientation(repere(uniteId)),
     () => tm.fait.oriente(repere(uniteId), enPhrase(orientation)),
+    uniteId,
+  )
+}
+
+/** « Pivoter d'un quart de tour » (bouton et touche T) : en travers, ou de nouveau en long. */
+async function pivoterDe(uniteId: string) {
+  const cam = camion.value
+  if (!cam || !ajustable.value) return
+  enCours.value = null
+  placesProposees.value = null
+  const r = pivoter(placements.value, uniteId, unites.value, cam)
+  if (!r.accepte) {
+    refuser(r.enfreintes, 'quartDeTour', uniteId)
+    return
+  }
+  const p = r.plan.find((x) => x.uniteId === uniteId)
+  const sens = p?.pivote ? t.description.pivote[p.orientation] : t.description.enLong
+  await enregistrerAjustement(
+    r.plan,
+    tm.historique.pivot(repere(uniteId)),
+    () => tm.fait.pivote(repere(uniteId), sens),
     uniteId,
   )
 }
@@ -1795,7 +1828,10 @@ function clavierPage(evenement: KeyboardEvent) {
                 }}
               </dd>
               <dt>{{ t.detail.orientation }}</dt>
-              <dd>{{ textes.orientations[detail.p.orientation] }}</dd>
+              <dd>
+                {{ textes.orientations[detail.p.orientation]
+                }}{{ detail.p.pivote ? `, ${t.description.pivote[detail.p.orientation]}` : '' }}
+              </dd>
               <dt>{{ t.detail.poids }}</dt>
               <dd class="donnees">{{ formaterPoids(detail.unite.poids) }}</dd>
             </dl>
@@ -1814,6 +1850,14 @@ function clavierPage(evenement: KeyboardEvent) {
                 @click="changerOrientationDe(detail.p.uniteId)"
               >
                 {{ tm.changerOrientation }}
+              </Bouton>
+              <Bouton
+                taille="petite"
+                icone="pivoter"
+                :desactive="occupe"
+                @click="pivoterDe(detail.p.uniteId)"
+              >
+                {{ tm.pivoter }}
               </Bouton>
               <Bouton
                 taille="petite"

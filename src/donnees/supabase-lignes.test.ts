@@ -230,10 +230,31 @@ describe('conversions Supabase', () => {
       y: 1200,
       z: 0,
       orientation: 'debout',
+      pivote: false,
       rang: 4,
       statut: 'a_faire',
     })
     expect(placementPourAjustement(placement)).not.toHaveProperty('id')
+  })
+
+  it('RG-04 : garde le quart de tour, dans les deux sens', () => {
+    const ligne = {
+      id: 'x1',
+      plan_id: 'p1',
+      ligne_commande_id: 'l1',
+      numero_unite: 1,
+      x: 0,
+      y: 0,
+      z: 0,
+      orientation: 'a_plat',
+      pivote: true,
+      rang: 1,
+      statut: 'a_faire',
+    }
+    const enregistre = placementDepuisLigne(ligne)
+    expect(enregistre.pivote).toBe(true)
+    expect(placementPourAjustement(enregistre).pivote).toBe(true)
+    expect(placementDepuisLigne({ ...ligne, pivote: false })).not.toHaveProperty('pivote')
   })
 
   it('refuse une valeur inconnue venant de la base, plutôt que de la laisser passer', () => {

@@ -247,7 +247,11 @@ const poses = computed(() => {
     const s = situer(p, unite, props.camion)
     const { poseSur } = decrireEtape(p, props.plan, props.unites, props.camion)
     poses.set(p.uniteId, {
-      orientation: minuscule(textes.orientations[p.orientation]),
+      // Quart de tour (RG-04) : « debout, face au fond », « à plat, en travers ».
+      orientation: [
+        minuscule(textes.orientations[p.orientation]),
+        ...(p.pivote ? [t.description.pivote[p.orientation]] : []),
+      ].join(', '),
       situation: `${t.situation.longueur[s.longueur]} ${t.situation.largeur[s.largeur]}`,
       support: poseSur.length
         ? t.sur(poseSur.map((id) => props.infos.get(id)?.repere ?? id).join(', '))

@@ -635,6 +635,25 @@ export function verifierContratDepots(nom: string, fabrique: () => Depots | Prom
           ])
         })
 
+        it('RG-04 : garde le quart de tour d’un placement, puis son retour en long', async () => {
+          const { t, plan, placements } = await versionCalculee()
+          const [u1, ...reste] = placements
+          if (!u1) throw new Error('version incomplète')
+          const tourne = await depots.plans.ajuster(
+            plan.id,
+            [{ ...u1, pivote: true }, ...reste],
+            [],
+          )
+          expect(tourne.placements.find((p) => p.id === u1.id)?.pivote).toBe(true)
+          const enLong = await depots.plans.ajuster(
+            plan.id,
+            [{ ...u1, pivote: false }, ...reste],
+            [],
+          )
+          expect(enLong.placements.find((p) => p.id === u1.id)?.pivote ?? false).toBe(false)
+          expect(await depots.plans.obtenirDernier(t.id)).toEqual(enLong)
+        })
+
         it('accepte de retirer tous les articles', async () => {
           const { t, plan } = await versionCalculee()
           const ajuste = await depots.plans.ajuster(plan.id, [], [])

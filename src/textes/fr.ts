@@ -165,6 +165,9 @@ export const textes = {
     description: {
       distance: (mm: string) => `à ${mm} mm du fond`,
       paroi: { gauche: 'contre la paroi gauche', droite: 'contre la paroi droite' },
+      /** Quart de tour à plat (RG-04), juste après l'orientation. */
+      pivote: { aPlat: 'en travers', debout: 'face au fond', contreParoi: 'face au fond' },
+      enLong: 'dans le sens du camion',
       poseSur: (reperes: string) => `posé sur ${reperes}`,
       plancher: 'au plancher',
     },
@@ -356,6 +359,7 @@ export const textes = {
       titreDeplacement: (raison: string) => `Déplacement refusé : ${raison}`,
       titreRetrait: (raison: string) => `Retrait refusé : ${raison}`,
       titreOrientation: (raison: string) => `Changement d'orientation refusé : ${raison}`,
+      titreQuartDeTour: (raison: string) => `Quart de tour refusé : ${raison}`,
       titreRemise: (raison: string) => `Placement refusé : ${raison}`,
       reprendSaPlace: "L'article reprend sa place.",
       retirerAussi: (reperes: string) => `Retirer aussi ${reperes}`,
@@ -483,6 +487,7 @@ export const textes = {
       pas: 'pas de 50 mm, 500 mm avec Maj',
       annuler: 'Annuler le dernier déplacement',
       changerOrientation: "Changer d'orientation",
+      pivoter: "Pivoter d'un quart de tour",
       choisirPlace: 'Choisir une place',
       retirer: 'Retirer du plan',
       choisir: 'Choisir',
@@ -490,7 +495,7 @@ export const textes = {
       toutPlacer: 'Tout placer',
       fermer: 'Fermer le message',
       aideClavier:
-        "Au clavier : les flèches déplacent l'article de 50 mm (500 mm avec Maj), Entrée valide, Échap annule. R change d'orientation, Suppr le retire du plan.",
+        "Au clavier : les flèches déplacent l'article de 50 mm (500 mm avec Maj), Entrée valide, Échap annule. R change d'orientation, T le pivote d'un quart de tour, Suppr le retire du plan.",
       // Pourquoi le plan ne s'ajuste pas (décision 8 du prototype 2).
       nonAjustable: {
         statut: "Seul le plan d'une tournée en préparation s'ajuste à la main.",
@@ -526,6 +531,7 @@ export const textes = {
       historique: {
         deplacement: (repere: string) => `Déplacement de ${repere}`,
         orientation: (repere: string) => `Changement d'orientation de ${repere}`,
+        pivot: (repere: string) => `Quart de tour de ${repere}`,
         retrait: (reperes: string) => `Retrait de ${reperes}`,
         remise: (repere: string) => `Placement de ${repere}`,
         placementZone: 'Placement des articles de la zone',
@@ -536,6 +542,8 @@ export const textes = {
           `${repere} déplacé, mais ${raison}. Le plan est enregistré.`,
         oriente: (repere: string, orientation: string) =>
           `${repere} posé ${orientation}. Le plan est enregistré.`,
+        pivote: (repere: string, sens: string) =>
+          `${repere} tourné, ${sens}. Le plan est enregistré.`,
         retire: (reperes: string, n: number) =>
           `${reperes} ${n > 1 ? 'retirés' : 'retiré'} vers « Articles à placer ». Le plan est enregistré.`,
         remis: (repere: string) => `${repere} placé dans le camion. Le plan est enregistré.`,
@@ -1179,6 +1187,7 @@ export const textes = {
       deplacer: "Déplacer l'article sélectionné",
       annuler: 'Annuler le dernier déplacement',
       changerOrientation: "Changer d'orientation",
+      pivoter: "Pivoter d'un quart de tour",
       retirer: 'Retirer vers « Articles à placer »',
       /** Raccourci fixe : Échap. */
       deselectionner: 'Désélectionner',
