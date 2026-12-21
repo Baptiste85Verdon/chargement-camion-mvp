@@ -547,6 +547,8 @@ export const textes = {
         retire: (reperes: string, n: number) =>
           `${reperes} ${n > 1 ? 'retirés' : 'retiré'} vers « Articles à placer ». Le plan est enregistré.`,
         remis: (repere: string) => `${repere} placé dans le camion. Le plan est enregistré.`,
+        remisHorsRegle: (repere: string, raison: string) =>
+          `${repere} placé dans le camion, mais ${raison}. Le plan est enregistré.`,
         places: (n: number) =>
           `${n} ${n > 1 ? 'articles placés' : 'article placé'} dans le camion. Le plan est enregistré.`,
         annule: (libelle: string) => `${libelle} annulé. Le plan est enregistré.`,
@@ -571,6 +573,11 @@ export const textes = {
         reporterSuite: (repere: string) => ` ${repere} en liste d'attente`,
         orientation: (repere: string) => `Changer d'orientation de ${repere}`,
         pose: (orientation: string) => `sera placé ${orientation}`,
+        aPlacer: 'à placer',
+        aideGlisser:
+          'Glissez un article dans une vue du camion, ou utilisez « Placer » et « Choisir ». Pour retirer un article du camion, glissez-le ici.',
+        lacherPourRetirer: 'Lâchez ici pour retirer l’article du camion',
+        lacherDansLeCamion: 'Article non placé : lâchez-le dans une vue du camion.',
       },
       // Relancer le calcul ou reporter une commande d'un plan ajusté (RG-22, 5.18).
       confirmationRelance: {

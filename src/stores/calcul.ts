@@ -75,6 +75,23 @@ export async function enregistrerPlanDessine(
       statut: 'aFaire' as const,
     }
   })
-  const { plan } = await depots.plans.enregistrerVersion(tourneeId, placements)
-  return textes.preparation.planCalcule(plan.version, placements.length)
+  const version = await depots.plans.enregistrerVersion(tourneeId, placements)
+  // Les unités absentes du dessin attendent dans la zone « Articles à placer » :
+  // le testeur les place lui-même (5.7). Elles sont « retirées à la main », pas
+  // en trop : aucun dépassement n'est signalé.
+  const dessinees = new Set(placements.map((p) => `${p.ligneCommandeId}|${p.numeroUnite}`))
+  const aPlacer = commandes
+    .flatMap((c) =>
+      c.lignes.flatMap((l) =>
+        Array.from({ length: l.quantite }, (_, i) => ({
+          ligneCommandeId: l.id,
+          numeroUnite: i + 1,
+        })),
+      ),
+    )
+    .filter((u) => !dessinees.has(`${u.ligneCommandeId}|${u.numeroUnite}`))
+  if (aPlacer.length > 0) {
+    await depots.plans.ajuster(version.plan.id, version.placements, aPlacer)
+  }
+  return textes.preparation.planCalcule(version.plan.version, placements.length)
 }

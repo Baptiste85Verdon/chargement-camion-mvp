@@ -8,7 +8,7 @@
 import { type Axe, aimanter, flecheVersPas } from './aimantation'
 import { type Pose, type Position, poserAuPlusBas } from './ajustement'
 import { boiteDe, recouvrement, trouverUnite } from './geometrie'
-import type { Vue } from './projection'
+import { projeterBoite, type Vue } from './projection'
 import type { Camion, Placement, Unite } from './types'
 
 /** Les deux axes que montre une vue, avec le sens d'un mouvement vers la droite et vers le haut de l'écran. */
@@ -154,4 +154,35 @@ export function poseGlissee(
     orientation: depart.orientation,
     ...(depart.pivote ? { pivote: true } : {}),
   }
+}
+
+/**
+ * La pose d'un article de la zone « Articles à placer » glissé dans une vue
+ * (5.7) : centré sous le pointeur (`point`, en mm de la vue, depuis son coin
+ * en haut à gauche), gardé dans la caisse, aimanté, puis posé au plus bas en
+ * vue de dessus ou retombé sur ce qui est dessous dans les vues de côté —
+ * comme un glisser depuis le camion. Rien ici ne dit si la pose est permise.
+ */
+export function poseDepuisLaZone(
+  plan: Placement[],
+  uniteId: string,
+  depart: Pick<Pose, 'orientation' | 'pivote'>,
+  vue: Vue,
+  point: { x: number; y: number },
+  aimantation: { active: boolean; seuil: number },
+  unites: Unite[],
+  camion: Camion,
+): Pose {
+  const origine: Pose = {
+    x: 0,
+    y: 0,
+    z: 0,
+    orientation: depart.orientation,
+    ...(depart.pivote ? { pivote: true } : {}),
+  }
+  const unite = trouverUnite(uniteId, unites)
+  const { rect } = projeterBoite(boiteDe({ uniteId, ...origine, rang: 0 }, unite), camion, vue)
+  const dx = point.x - (rect.x + rect.largeur / 2)
+  const dy = point.y - (rect.y + rect.hauteur / 2)
+  return poseGlissee(plan, uniteId, origine, vue, dx, dy, aimantation, unites, camion)
 }

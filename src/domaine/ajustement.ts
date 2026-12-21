@@ -188,6 +188,30 @@ export function deplacerLibrement(
 }
 
 /**
+ * Remise libre du MVP (tests utilisateurs) : comme `remettre`, mais un article
+ * de la zone peut être posé là où il enfreint une règle de chargement ; la
+ * remise est acceptée et rend ces règles pour les afficher. Les impossibilités
+ * physiques restent refusées (RG-09).
+ */
+export function remettreLibrement(
+  plan: Placement[],
+  uniteId: string,
+  pose: Pose,
+  unites: Unite[],
+  camion: Camion,
+): AccepteAvecEcarts | Refus {
+  if (plan.some((p) => p.uniteId === uniteId)) {
+    throw new Error(`Unité déjà dans le plan : ${uniteId}`)
+  }
+  const nouveau = [...plan, { uniteId, ...pose, rang: SANS_RANG }]
+  const enfreintes = nouvellesEnfreintes(plan, nouveau, unites, camion, uniteId)
+  if (enfreintes.some((e) => MOTIFS_PHYSIQUES.has(e.motif))) {
+    return controler(plan, nouveau, uniteId, unites, camion) as Refus
+  }
+  return { accepte: true, plan: ordonnerChargement(nouveau, unites) ?? nouveau, enfreintes }
+}
+
+/**
  * Hauteur à laquelle poser une unité déplacée en vue de dessus (5.2, étape 1 ;
  * décision 2 du prototype 2) : le dessus le plus haut des articles situés sous
  * son emprise, ou le plancher s'il n'y en a aucun. Un simple calcul, sans

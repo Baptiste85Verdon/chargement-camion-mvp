@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { axesVue, garderDansLaCaisse, poseGlissee, positionGlissee } from './glisser'
+import {
+  axesVue,
+  garderDansLaCaisse,
+  poseDepuisLaZone,
+  poseGlissee,
+  positionGlissee,
+} from './glisser'
 import type { Camion, Placement, Unite } from './types'
 
 const camion: Camion = { longueur: 7200, largeur: 2400, hauteur: 2500 }
@@ -112,5 +118,84 @@ describe('glisser-déposer (cahier technique 5.1, 5.2)', () => {
   it('MVP : en vue de côté, lâché en l’air sans rien dessous, l’article retombe au plancher', () => {
     const pose = poseGlissee(plan, 'Q', departQ, 'gauche', 500, -800, sansAimant, unites, camion)
     expect(pose.z).toBe(0)
+  })
+})
+
+describe('poseDepuisLaZone : article de la zone glissé dans une vue (5.7)', () => {
+  const sansAimant = { active: false, seuil: 0 }
+  /** Q n'est pas dans le camion : il arrive de la zone « Articles à placer ». */
+  const planSansQ = [poser('P1', 0, 0, 0, 1)]
+
+  it('RG-08 : en vue de dessus, centre l’article sous le pointeur, au plancher', () => {
+    // Pointeur à 3 600 mm du fond, et à 1 200 mm du haut de la vue (paroi droite en haut).
+    const pose = poseDepuisLaZone(
+      planSansQ,
+      'Q',
+      { orientation: 'aPlat' },
+      'dessus',
+      { x: 3600, y: 1200 },
+      sansAimant,
+      unites,
+      camion,
+    )
+    expect(pose).toEqual({ x: 3000, y: 700, z: 0, orientation: 'aPlat' })
+  })
+
+  it('RG-08 : posé au-dessus de P1 en vue de dessus, il monte sur P1', () => {
+    const pose = poseDepuisLaZone(
+      planSansQ,
+      'Q',
+      { orientation: 'aPlat' },
+      'dessus',
+      { x: 600, y: 1900 },
+      sansAimant,
+      unites,
+      camion,
+    )
+    expect(pose).toMatchObject({ x: 0, y: 0, z: 1000 })
+  })
+
+  it('RG-06 : reste dans la caisse quand le pointeur sort par un bord', () => {
+    const pose = poseDepuisLaZone(
+      planSansQ,
+      'Q',
+      { orientation: 'aPlat' },
+      'dessus',
+      { x: 7150, y: 50 },
+      sansAimant,
+      unites,
+      camion,
+    )
+    expect(pose).toMatchObject({ x: 6000, y: 1400 })
+  })
+
+  it('RG-04 : garde le quart de tour choisi', () => {
+    const pose = poseDepuisLaZone(
+      planSansQ,
+      'Q',
+      { orientation: 'aPlat', pivote: true },
+      'dessus',
+      { x: 3600, y: 1200 },
+      sansAimant,
+      unites,
+      camion,
+    )
+    // Tourné : 1 000 selon x, 1 200 selon y.
+    expect(pose).toEqual({ x: 3100, y: 600, z: 0, orientation: 'aPlat', pivote: true })
+  })
+
+  it('RG-08 : en vue de gauche, se pose sous le pointeur puis retombe au plancher', () => {
+    // Vue de gauche : x à l'horizontale, z à la verticale (2 500 en haut de la vue).
+    const pose = poseDepuisLaZone(
+      planSansQ,
+      'Q',
+      { orientation: 'aPlat' },
+      'gauche',
+      { x: 3600, y: 1800 },
+      sansAimant,
+      unites,
+      camion,
+    )
+    expect(pose).toMatchObject({ x: 3000, z: 0 })
   })
 })
