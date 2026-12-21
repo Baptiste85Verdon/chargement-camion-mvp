@@ -5,6 +5,7 @@ import {
   pivoter,
   deplacer,
   deplacerLibrement,
+  remettreLibrement,
   orientationSuivante,
   poserAuPlusBas,
   reglesCitees,
@@ -286,6 +287,47 @@ describe('deplacerLibrement : pose libre du MVP (RG-08, RG-09)', () => {
 
   it('RG-09 : refuse un article qui flotte, sans rien dessous', () => {
     const r = deplacerLibrement(plan, 'P2', { x: 3000, y: 0, z: 800 }, unites, camion)
+    expect(r.accepte).toBe(false)
+  })
+})
+
+describe('remettreLibrement : remise libre depuis la zone, MVP (RG-08, RG-09)', () => {
+  const unites = [{ ...colis('FRAGILE'), fragile: true }, colis('P2', { l: 600, w: 600, h: 600 })]
+  const plan = [poser('FRAGILE', 0, 0, 0, 1)]
+
+  it('RG-08 : remet un article sur un fragile et dit la règle enfreinte', () => {
+    const r = remettreLibrement(
+      plan,
+      'P2',
+      { x: 0, y: 0, z: 1000, orientation: 'aPlat' },
+      unites,
+      camion,
+    )
+    expect(r.accepte).toBe(true)
+    if (!r.accepte) return
+    expect(placementDe(r.plan, 'P2')).toMatchObject({ x: 0, y: 0, z: 1000 })
+    expect(r.enfreintes.map((e) => e.regle)).toContain('RG-04')
+  })
+
+  it('RG-08 : une remise permise ne signale rien', () => {
+    const r = remettreLibrement(
+      plan,
+      'P2',
+      { x: 3000, y: 0, z: 0, orientation: 'aPlat' },
+      unites,
+      camion,
+    )
+    expect(r).toMatchObject({ accepte: true, enfreintes: [] })
+  })
+
+  it('RG-09 : refuse toujours un chevauchement', () => {
+    const r = remettreLibrement(
+      plan,
+      'P2',
+      { x: 600, y: 0, z: 0, orientation: 'aPlat' },
+      unites,
+      camion,
+    )
     expect(r.accepte).toBe(false)
   })
 })
