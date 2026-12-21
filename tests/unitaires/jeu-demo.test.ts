@@ -32,13 +32,13 @@ async function calculer(reference: string) {
 }
 
 describe('jeu de démonstration du MVP', () => {
-  it('compte 59 commandes, dont 5 en liste d’attente', async () => {
+  it('compte 66 commandes, dont 5 en liste d’attente', async () => {
     const depots = await creerDepots('demo')
     const tournees = await depots.tournees.lister()
     let total = 0
     for (const t of tournees) total += (await depots.commandes.listerParTournee(t.id)).length
     const attente = await depots.attente.lister()
-    expect(total + attente.length).toBe(59)
+    expect(total + attente.length).toBe(66)
     expect(attente).toHaveLength(5)
   })
 

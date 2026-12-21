@@ -29,6 +29,12 @@ export const NIVEAUX: readonly DefinitionNiveau[] = [
         description:
           '3 commandes, des fenêtres, des plaques et une palette : pour comprendre le principe.',
       },
+      {
+        reference: 'T-2026-208',
+        titre: 'À vous de finir',
+        description:
+          'Le camion est presque chargé : glissez les deux derniers articles à leur place.',
+      },
     ],
   },
   {
@@ -43,9 +49,15 @@ export const NIVEAUX: readonly DefinitionNiveau[] = [
       },
       {
         reference: 'T-2026-207',
-        titre: 'Douze articles bien rangés',
+        titre: 'Douze articles bien rangés, un à placer',
         description:
-          'Palettes, plaques, bottes et fenêtres de toit : un camion qui se remplit proprement.',
+          'Palettes, plaques, bottes et fenêtres de toit : trouvez la place de la dernière palette.',
+      },
+      {
+        reference: 'T-2026-209',
+        titre: 'Trois articles à caser',
+        description:
+          'Le camion est bien entamé : placez les trois articles de la première commande.',
       },
       {
         reference: 'T-2026-204',
