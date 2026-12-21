@@ -62,10 +62,30 @@ const emit = defineEmits<{
   touche: [uniteId: string, evenement: KeyboardEvent, vue: Vue]
   choisirPlace: [rang: number]
   /** Un article glissé dans cette vue (5.1) : chemin en mm de la vue, seuil d'aimantation en mm. */
-  glisserArticle: [uniteId: string, dx: number, dy: number, seuil: number, vue: Vue]
-  lacherArticle: [uniteId: string]
+  glisserArticle: [
+    uniteId: string,
+    dx: number,
+    dy: number,
+    seuil: number,
+    vue: Vue,
+    pointeur: { x: number; y: number },
+  ]
+  lacherArticle: [uniteId: string, pointeur: { x: number; y: number }]
   annulerGlisser: [uniteId: string]
 }>()
+
+/** La scène, pour savoir où est le pointeur pendant un glisser depuis la zone (5.7). */
+const scene = ref<InstanceType<typeof ScenePlan> | null>(null)
+
+/**
+ * Le pointeur est-il sur le dessin de ce cadre ? Sa position en mm de la vue,
+ * la vue montrée et le seuil d'aimantation, ou `null`.
+ */
+function pointeurDansLaVue(clientX: number, clientY: number) {
+  const point = scene.value?.pointeurDansLaVue(clientX, clientY)
+  return point ? { ...point, vue: vue.value } : null
+}
+defineExpose({ pointeurDansLaVue })
 
 const t = textes.plan
 const idListe = useId()
@@ -210,6 +230,7 @@ const mm = (v: number) => formaterMillimetres(v)
     </Bandeau>
 
     <ScenePlan
+      ref="scene"
       v-model:cadrage="cadrage"
       :camion="props.camion"
       :vue="vue"
@@ -227,8 +248,10 @@ const mm = (v: number) => formaterMillimetres(v)
       :glissable="props.glissable"
       :deplacement-permis="props.deplacementPermis"
       @selectionner="emit('selectionner', $event)"
-      @glisser-article="(id, dx, dy, seuil) => emit('glisserArticle', id, dx, dy, seuil, vue)"
-      @lacher-article="emit('lacherArticle', $event)"
+      @glisser-article="
+        (id, dx, dy, seuil, pointeur) => emit('glisserArticle', id, dx, dy, seuil, vue, pointeur)
+      "
+      @lacher-article="(id, pointeur) => emit('lacherArticle', id, pointeur)"
       @annuler-glisser="emit('annulerGlisser', $event)"
       @touche="(id, e) => emit('touche', id, e, vue)"
       @choisir-place="emit('choisirPlace', $event)"

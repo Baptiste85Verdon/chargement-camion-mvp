@@ -40,6 +40,7 @@ import {
   type Refus,
   poserAuPlusBas,
   remettre,
+  remettreLibrement,
   retirer,
 } from '@/domaine/ajustement'
 import { diagnostiquerCalage } from '@/domaine/calage'
@@ -48,7 +49,7 @@ import { decrireEtape, repereArticle } from '@/domaine/contenu-vue'
 import { encombrement } from '@/domaine/encombrement'
 import { mesurerEquilibre, type MesureEquilibre } from '@/domaine/equilibre'
 import type { FicheArticle, ModeleCamion, PlanChargement, Tournee } from '@/domaine/modele'
-import { poseGlissee } from '@/domaine/glisser'
+import { poseDepuisLaZone, poseGlissee } from '@/domaine/glisser'
 import { MVP } from '@/mvp'
 import { placerDepuisZone, proposerPlaces } from '@/domaine/places'
 import { type Vue, vuesOuVisible } from '@/domaine/projection'
@@ -722,7 +723,12 @@ const refus = ref<(MessageRefus & { retires: string[]; aRetirerAussi: string[] }
 const orientationsZone = ref<Partial<Record<string, Orientation>>>({})
 
 /** Déplacement au clavier en cours (5.3) : Entrée valide, Échap annule. */
-const enCours = ref<{ uniteId: string; pose: Pose } | null>(null)
+/**
+ * Déplacement en cours (clavier ou glisser) : l'article et sa pose proposée.
+ * `depuisZone` : l'article arrive de la zone « Articles à placer » (5.7) ;
+ * c'est alors une remise, contrôlée par `remettre`.
+ */
+const enCours = ref<{ uniteId: string; pose: Pose; depuisZone?: boolean } | null>(null)
 
 /** Places proposées par « Choisir une place » (5.3, capture 04h). */
 const placesProposees = ref<{ uniteId: string; poses: Pose[] } | null>(null)
@@ -833,10 +839,51 @@ async function enregistrerAjustement(
 /** Le plan montré dans les vues : l'article déplacé au clavier y est à sa position en cours. */
 const planAffiche = computed(() => {
   const c = enCours.value
-  return c
-    ? placements.value.map((p) => (p.uniteId === c.uniteId ? { ...p, ...c.pose } : p))
-    : placements.value
+  if (!c) return placements.value
+  if (c.depuisZone) {
+    // Article glissé depuis la zone : montré à sa pose proposée, en dernier.
+    return [
+      ...placements.value,
+      { uniteId: c.uniteId, ...c.pose, rang: placements.value.length + 1 },
+    ]
+  }
+  return placements.value.map((p) => (p.uniteId === c.uniteId ? { ...p, ...c.pose } : p))
 })
+
+/** Les infos des articles montrés : celles du plan, plus l'article glissé depuis la zone. */
+const infosAffichees = computed(() => {
+  const c = enCours.value
+  const a = c?.depuisZone ? aPlacer.value.find((x) => x.unite.id === c.uniteId) : undefined
+  if (!c || !a) return infos.value
+  const commande = commandes.value.find((x) => x.commande.id === a.unite.commandeId)?.commande
+  const article = articles.value.find((x) => x.nom === a.nom)
+  const avecZone = new Map(infos.value)
+  avecZone.set(c.uniteId, {
+    repere: a.repere,
+    nom: a.nom,
+    code: a.code,
+    destination: commande?.destination ?? '',
+    forme: article?.forme ?? 'rectangulaire',
+    fragile: a.unite.fragile,
+    etape: placements.value.length + 1,
+    malCale: false,
+  })
+  return avecZone
+})
+
+/**
+ * Contrôle du déplacement en cours : un déplacement dans le camion, ou une
+ * remise depuis la zone (5.7). Libre dans le MVP, strict sinon.
+ */
+function essayerEnCours(
+  c: { uniteId: string; pose: Pose; depuisZone?: boolean },
+  cam: Camion,
+): AccepteAvecEcarts | Refus {
+  if (!c.depuisZone) return essayerDeplacement(c.uniteId, c.pose, cam)
+  if (MVP) return remettreLibrement(placements.value, c.uniteId, c.pose, unites.value, cam)
+  const r = remettre(placements.value, c.uniteId, c.pose, unites.value, cam)
+  return r.accepte ? { ...r, enfreintes: [] } : r
+}
 
 /**
  * Contrôle d'un déplacement : strict dans l'application complète, libre dans
@@ -853,7 +900,7 @@ const etatEnCours = computed(() => {
   const c = enCours.value
   const cam = camion.value
   if (!c || !cam) return null
-  const verdict = essayerDeplacement(c.uniteId, c.pose, cam)
+  const verdict = essayerEnCours(c, cam)
   const position = tm.enCours.position(
     formaterMillimetres(c.pose.x),
     formaterMillimetres(c.pose.y),
@@ -947,15 +994,32 @@ async function validerEnCours() {
   const c = enCours.value
   const cam = camion.value
   if (!c || !cam) return
-  const r = essayerDeplacement(c.uniteId, c.pose, cam)
+  const r = essayerEnCours(c, cam)
   if (!r.accepte) {
     enCours.value = null
-    refuser(r.enfreintes, 'deplacement', c.uniteId)
+    refuser(r.enfreintes, c.depuisZone ? 'remise' : 'deplacement', c.uniteId)
     return
   }
   // MVP : la pose libre est gardée ; l'article est suivi pour signaler ses écarts.
   const ecart = r.enfreintes[0]
   if (ecart) posesLibres.value = new Set([...posesLibres.value, c.uniteId])
+  if (c.depuisZone) {
+    // Remise depuis la zone (5.7), comme une place choisie.
+    const avant = repere(c.uniteId)
+    oublierZone([c.uniteId])
+    selection.value = [c.uniteId]
+    enCours.value = null
+    await enregistrerAjustement(
+      r.plan,
+      tm.historique.remise(avant),
+      () =>
+        ecart
+          ? tm.fait.remisHorsRegle(repere(c.uniteId), t.ajustement.refus[ecart.motif].raison)
+          : tm.fait.remis(repere(c.uniteId)),
+      c.uniteId,
+    )
+    return
+  }
   await enregistrerAjustement(
     r.plan,
     tm.historique.deplacement(repere(c.uniteId)),
@@ -976,10 +1040,18 @@ async function validerEnCours() {
 /** Pose de l'article au début du glisser : le geste se mesure depuis elle. */
 let origineGlisser: { uniteId: string; pose: Pose } | null = null
 
-function glisserArticle(uniteId: string, dx: number, dy: number, seuil: number, vue: Vue) {
+function glisserArticle(
+  uniteId: string,
+  dx: number,
+  dy: number,
+  seuil: number,
+  vue: Vue,
+  pointeur: { x: number; y: number },
+) {
   const cam = camion.value
   const p = placements.value.find((x) => x.uniteId === uniteId)
   if (!ajustable.value || !cam || !p || occupe.value) return
+  zoneSurvolee.value = surLaZone(pointeur)
   if (origineGlisser?.uniteId !== uniteId) {
     origineGlisser = {
       uniteId,
@@ -1003,16 +1075,138 @@ function glisserArticle(uniteId: string, dx: number, dy: number, seuil: number, 
   enCours.value = { uniteId, pose }
 }
 
-async function lacherArticle(uniteId: string) {
+async function lacherArticle(uniteId: string, pointeur: { x: number; y: number }) {
   origineGlisser = null
+  const surZone = surLaZone(pointeur)
+  zoneSurvolee.value = false
   if (enCours.value?.uniteId !== uniteId) return
+  if (surZone) {
+    // Lâché sur la zone « Articles à placer » : l'article est retiré (5.7).
+    enCours.value = null
+    await retirerArticles([uniteId])
+    return
+  }
   await validerEnCours()
 }
 
 function annulerGlisser(uniteId: string) {
   origineGlisser = null
+  zoneSurvolee.value = false
   if (enCours.value?.uniteId === uniteId) annulerEnCours()
 }
+
+// --- Glisser entre la zone « Articles à placer » et le camion (5.7) -----------------
+// Depuis la zone : la carte d'un article se glisse dans une vue ; la pose suit
+// le pointeur (`poseDepuisLaZone`) et se contrôle comme une remise. Depuis le
+// camion : un article lâché sur la zone est retiré. Les boutons « Placer »,
+// « Choisir une place » et « Retirer » restent l'alternative au clavier.
+
+const cadre1 = ref<InstanceType<typeof CadreVue> | null>(null)
+const cadre2 = ref<InstanceType<typeof CadreVue> | null>(null)
+/** Un article du camion est glissé au-dessus de la zone : la lâcher le retirera. */
+const zoneSurvolee = ref(false)
+/** L'article de la zone en cours de glisser. */
+const zoneSaisie = ref<string | null>(null)
+
+function surLaZone(p: { x: number; y: number }): boolean {
+  const el = carteZone.value?.$el as HTMLElement | undefined
+  const b = el?.getBoundingClientRect()
+  return !!b && p.x >= b.left && p.x <= b.right && p.y >= b.top && p.y <= b.bottom
+}
+
+let saisieZone: {
+  uniteId: string
+  pointeur: number
+  x: number
+  y: number
+  commence: boolean
+} | null = null
+
+function saisirDepuisZone(e: PointerEvent, uniteId: string) {
+  if (!ajustable.value || occupe.value || e.button !== 0) return
+  if ((e.target as Element).closest('button')) return
+  // Pas de sélection de texte pendant le geste : elle déclencherait le glisser
+  // natif du navigateur, qui interrompt les suivants.
+  e.preventDefault()
+  window.getSelection()?.removeAllRanges()
+  saisieZone = { uniteId, pointeur: e.pointerId, x: e.clientX, y: e.clientY, commence: false }
+  window.addEventListener('pointermove', glisserDepuisZone)
+  window.addEventListener('pointerup', lacherDepuisZone)
+  window.addEventListener('pointercancel', interrompreDepuisZone)
+  window.addEventListener('keydown', echapDepuisZone)
+}
+
+function oublierSaisieZone() {
+  saisieZone = null
+  zoneSaisie.value = null
+  window.removeEventListener('pointermove', glisserDepuisZone)
+  window.removeEventListener('pointerup', lacherDepuisZone)
+  window.removeEventListener('pointercancel', interrompreDepuisZone)
+  window.removeEventListener('keydown', echapDepuisZone)
+}
+
+function glisserDepuisZone(e: PointerEvent) {
+  const s = saisieZone
+  const cam = camion.value
+  if (!s || e.pointerId !== s.pointeur || !cam) return
+  if (!s.commence) {
+    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 4) return
+    s.commence = true
+    zoneSaisie.value = s.uniteId
+    placesProposees.value = null
+    refus.value = null
+  }
+  e.preventDefault()
+  const point =
+    cadre1.value?.pointeurDansLaVue(e.clientX, e.clientY) ??
+    cadre2.value?.pointeurDansLaVue(e.clientX, e.clientY)
+  if (!point) {
+    // Hors des vues : rien n'est proposé.
+    if (enCours.value?.depuisZone) enCours.value = null
+    return
+  }
+  const pose = poseDepuisLaZone(
+    placements.value,
+    s.uniteId,
+    { orientation: orientationZone(s.uniteId) },
+    point.vue,
+    point,
+    { active: aimantation.value, seuil: point.seuil },
+    unites.value,
+    cam,
+  )
+  enCours.value = { uniteId: s.uniteId, pose, depuisZone: true }
+}
+
+async function lacherDepuisZone(e: PointerEvent) {
+  const s = saisieZone
+  if (!s || e.pointerId !== s.pointeur) return
+  oublierSaisieZone()
+  if (!s.commence) return
+  if (enCours.value?.depuisZone && enCours.value.uniteId === s.uniteId) {
+    await validerEnCours()
+  } else {
+    message.value = tm.zone.lacherDansLeCamion
+  }
+}
+
+function interrompreDepuisZone(e: PointerEvent) {
+  if (!saisieZone || e.pointerId !== saisieZone.pointeur) return
+  oublierSaisieZone()
+  if (enCours.value?.depuisZone) enCours.value = null
+}
+
+function echapDepuisZone(e: KeyboardEvent) {
+  if (e.key !== 'Escape' || !saisieZone) return
+  e.preventDefault()
+  oublierSaisieZone()
+  if (enCours.value?.depuisZone) {
+    enCours.value = null
+    message.value = tm.fait.deplacementAnnule
+  }
+}
+
+onBeforeUnmount(oublierSaisieZone)
 
 /** Échap : l'article reprend sa place. */
 function annulerEnCours() {
@@ -1141,6 +1335,8 @@ function changerOrientationZone(uniteId: string) {
  * le calcul (RG-10), ou simplement à placer sur un plan ajusté.
  */
 function mentionZone(a: { retiree: boolean }): string {
+  // MVP : les articles laissés de côté par la livraison sont simplement « à placer ».
+  if (MVP && a.retiree) return tm.zone.aPlacer
   return a.retiree ? tm.retire : t.aPlacer.enTrop
 }
 
@@ -1594,13 +1790,14 @@ function clavierPage(evenement: KeyboardEvent) {
     <div class="plan-page__grille">
       <div class="plan-page__principal">
         <CadreVue
+          ref="cadre1"
           v-model:vue="vue1"
           :epure="MVP"
           :autre-vue="vue2"
           :camion="camion"
           :plan="planAffiche"
           :unites="unites"
-          :infos="infos"
+          :infos="infosAffichees"
           :etape="etapeAffichee"
           :silhouettes="silhouettes"
           :selection="selection"
@@ -1618,13 +1815,14 @@ function clavierPage(evenement: KeyboardEvent) {
           @choisir-place="poserSurPlace"
         />
         <CadreVue
+          ref="cadre2"
           v-model:vue="vue2"
           :epure="MVP"
           :autre-vue="vue1"
           :camion="camion"
           :plan="planAffiche"
           :unites="unites"
-          :infos="infos"
+          :infos="infosAffichees"
           :etape="etapeAffichee"
           :silhouettes="silhouettes"
           :selection="selection"
@@ -1704,7 +1902,13 @@ function clavierPage(evenement: KeyboardEvent) {
 
       <div class="plan-page__cote">
         <!-- Zone « Articles à placer » (5.7) : à côté des vues, sans défilement. -->
-        <Carte ref="carteZone" :titre="t.aPlacer.titre" variante="zone" tabindex="-1" class="zone">
+        <Carte
+          ref="carteZone"
+          :titre="t.aPlacer.titre"
+          variante="zone"
+          tabindex="-1"
+          :class="['zone', { 'zone--survolee': zoneSurvolee }]"
+        >
           <template #actions>
             <Bouton
               v-if="ajustable && aPlacer.length > 1"
@@ -1716,14 +1920,24 @@ function clavierPage(evenement: KeyboardEvent) {
             </Bouton>
             <span class="donnees a-placer__nombre">{{ aPlacer.length }}</span>
           </template>
+          <p v-if="zoneSurvolee" class="zone__lacher" aria-hidden="true">
+            {{ tm.zone.lacherPourRetirer }}
+          </p>
           <p v-if="!aPlacer.length" class="note">{{ t.aPlacer.vide }}</p>
           <template v-else>
             <ul class="a-placer">
               <li
                 v-for="a in aPlacer"
                 :key="a.unite.id"
-                class="a-placer__article"
+                :class="[
+                  'a-placer__article',
+                  {
+                    'a-placer__article--glissable': ajustable,
+                    'a-placer__article--saisi': zoneSaisie === a.unite.id,
+                  },
+                ]"
                 @keydown="toucheZone(a.unite.id, $event)"
+                @pointerdown="saisirDepuisZone($event, a.unite.id)"
               >
                 <CodeCommande :numero="a.code" />
                 <span class="a-placer__texte">
@@ -1764,6 +1978,7 @@ function clavierPage(evenement: KeyboardEvent) {
                 </span>
               </li>
             </ul>
+            <p v-if="ajustable" class="note">{{ tm.zone.aideGlisser }}</p>
             <p v-if="enTrop.length" class="note">
               {{ t.aPlacer.note }}
             </p>
@@ -2122,6 +2337,31 @@ function clavierPage(evenement: KeyboardEvent) {
 .zone:focus-visible {
   outline: var(--focus) solid var(--action);
   outline-offset: var(--focus);
+}
+
+/* Un article du camion glissé au-dessus de la zone : la lâcher le retire (5.7). */
+.zone--survolee {
+  background: var(--info-fond);
+  outline: var(--focus) dashed var(--action);
+  outline-offset: calc(-1 * var(--focus));
+}
+
+.zone__lacher {
+  margin: 0 0 var(--espace-2);
+  font: var(--typo-bouton);
+  color: var(--action-fonce);
+}
+
+/* Les articles de la zone se glissent dans le camion, à la souris ou au doigt. */
+.a-placer__article--glissable {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.a-placer__article--saisi {
+  cursor: grabbing;
+  background: var(--info-fond);
 }
 
 .a-placer__article {

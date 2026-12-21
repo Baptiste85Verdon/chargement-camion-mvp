@@ -87,3 +87,8 @@ h1 {
   clip-path: inset(50%);
   border: 0;
 }
+
+/* Pendant un glisser-déposer d'article (5.1, 5.7) : pas de sélection de texte. */
+body.glisser-en-cours {
+  user-select: none;
+}

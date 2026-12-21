@@ -91,9 +91,18 @@ const emit = defineEmits<{
    * de la vue (vers la droite et vers le bas de l'écran), et seuil
    * d'aimantation converti en mm à l'échelle actuelle.
    */
-  glisserArticle: [uniteId: string, dx: number, dy: number, seuil: number]
-  /** L'article glissé est lâché : la position est à contrôler. */
-  lacherArticle: [uniteId: string]
+  glisserArticle: [
+    uniteId: string,
+    dx: number,
+    dy: number,
+    seuil: number,
+    pointeur: { x: number; y: number },
+  ]
+  /**
+   * L'article glissé est lâché : la position est à contrôler. `pointeur` (écran)
+   * dit où : lâché sur la zone « Articles à placer », il est retiré (5.7).
+   */
+  lacherArticle: [uniteId: string, pointeur: { x: number; y: number }]
   /** Le geste est interrompu (Échap, pointeur perdu) : l'article reprend sa place. */
   annulerGlisser: [uniteId: string]
 }>()
@@ -502,6 +511,24 @@ let glisse: { x: number; y: number; pointeur: number } | null = null
 const doigts = new Map<number, { x: number; y: number }>()
 let ecartPincement = 0
 
+/**
+ * Un point de l'écran dans cette vue (5.7, article glissé depuis la zone) :
+ * en mm de la vue, avec le seuil d'aimantation à l'échelle actuelle ; `null`
+ * si le point est hors du dessin.
+ */
+function pointeurDansLaVue(clientX: number, clientY: number) {
+  const boite = toile.value?.getBoundingClientRect()
+  if (!boite || boite.width === 0) return null
+  const dedans =
+    clientX >= boite.left &&
+    clientX <= boite.right &&
+    clientY >= boite.top &&
+    clientY <= boite.bottom
+  if (!dedans) return null
+  return { ...versMm(clientX, clientY), seuil: enMm(SEUIL_AIMANTATION_PX) }
+}
+defineExpose({ pointeurDansLaVue })
+
 /** Un point de l'écran, en mm dans la vue. */
 function versMm(clientX: number, clientY: number) {
   const boite = toile.value?.getBoundingClientRect()
@@ -596,6 +623,7 @@ function saisirArticle(e: PointerEvent, uniteId: string) {
 function oublierSaisie() {
   saisie = null
   saisi.value = null
+  document.body.classList.remove('glisser-en-cours')
   window.removeEventListener('pointermove', deplacerArticle)
   window.removeEventListener('pointerup', lacherArticle)
   window.removeEventListener('pointercancel', interrompreGlisser)
@@ -621,9 +649,16 @@ function deplacerArticle(e: PointerEvent) {
     if (Math.hypot(dxPx, dyPx) < SEUIL_DEBUT_GLISSER) return
     saisie.commence = true
     saisi.value = saisie.uniteId
+    // Pas de sélection de texte pendant le geste (5.7) : elle déclencherait le
+    // glisser natif du navigateur, qui interromprait celui-ci.
+    window.getSelection()?.removeAllRanges()
+    document.body.classList.add('glisser-en-cours')
   }
   e.preventDefault()
-  emit('glisserArticle', saisie.uniteId, enMm(dxPx), enMm(dyPx), enMm(SEUIL_AIMANTATION_PX))
+  emit('glisserArticle', saisie.uniteId, enMm(dxPx), enMm(dyPx), enMm(SEUIL_AIMANTATION_PX), {
+    x: e.clientX,
+    y: e.clientY,
+  })
 }
 
 function lacherArticle(e: PointerEvent) {
@@ -634,7 +669,7 @@ function lacherArticle(e: PointerEvent) {
   ignorerClic = true
   // Le clic arrive juste après le lâcher ; au-delà, on l'oublie.
   setTimeout(() => (ignorerClic = false), 0)
-  emit('lacherArticle', uniteId)
+  emit('lacherArticle', uniteId, { x: e.clientX, y: e.clientY })
 }
 
 function interrompreGlisser(e: PointerEvent) {
